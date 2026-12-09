@@ -362,6 +362,19 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
     check('효과음 없음 · 투명 재질(transmission·유리·PET) 0 — 장면을 한 번 더 그리는 투명 패스 없음(함정 15·드로우콜 ≤ 120)', !/\bAudio\b|AudioContext/.test(src) && !/kit\.mat\.(glass|clearPET)|transmission/.test(src));
   }
 
+  // ── 4차 보완 2: 분리배출장 상자·작업대·시점 ─────────────────────────────────────
+  {
+    const rc = code('firstperson/fp-stage-recycle.js');
+    check('보완2 작업대를 화면 쪽으로(BZ 0.65), 개수대 z 는 BZ 를 따른다(숫자 아님)', /const BX = 0, BZ = 0\.65,/.test(rc) && /const SINK = \{ x: 0\.78, z: BZ,/.test(rc));
+    check('보완2 쓰레기 상자 = 개수대 아래 바닥(x = SINK.x, y = DECK), 아래 선반은 개수대 왼쪽까지만', /const BOXP = new THREE\.Vector3\(SINK\.x, DECK \+ BOX\.h \/ 2, BZ \+ 0\.1\)/.test(rc)
+      && /bx\.position\.set\(BOXP\.x, DECK, zc\)/.test(rc) && /s1 = sx0 - 0\.03/.test(rc));
+    check('보완2 품목은 상자에서 앞으로 → 상판 위 높이로 올라온 뒤 ITEM 으로(상판을 뚫지 않음), 그림자 바닥 DECK → BENCH_Y',
+      /const up = out\.clone\(\)\.setY\(BENCH_Y \+ 0\.22\)/.test(rc) && /kit\.arc\(root, up, ITEM,/.test(rc) && /kit\.setShadowSurface\(root, DECK\)/.test(rc));
+    check('보완2 사진 자세 5개 그대로(wide·bench·label·throw·summary), 주소 ?shot= 이 기본 시점에 덮이지 않음(onEnter 에서 shot 먼저 돌아감)',
+      ['wide', 'bench', 'label', 'throw', 'summary'].every(k => new RegExp(`\\b${k}: \\{ pos:`).test(rc))
+      && /if \(info\.shot\) return;[^\n]*\n\s*setView\(VIEW\);/.test(rc) && !/setView\(VIEW\);\s*\n\s*if \(info\.shot\) return;/.test(rc));
+  }
+
   console.log(fails ? `\n${fails}개 실패` : '\n전부 통과');
   process.exit(fails ? 1 : 0);
 })();
