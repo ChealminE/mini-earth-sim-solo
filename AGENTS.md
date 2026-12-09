@@ -21,7 +21,9 @@
   - `fp-onboard.js` — 첫 진입 안내 3장(`fp.ui.onboarded`)
   - `fp-timeline.js` — 위 가운데 타임라인 막대(정거장·슬라이더·[기준 미래 | 나의 미래], [ ] 키)
   - `fp-actions.js` — [나의 행동] 탭 행동 카드·참여 규모·우리 도시·미래 비교 표 + 세계 속 행동 지점 4곳
-  - `fp-society.js` — [우리 사회] 탭(목표 비교·설계 요약·쟁점 메모)·과제 ⑫~⑮·탐험 지도 네 장
+  - 과제는 다섯(4차 보완 4): ① 지금 재기 · ② 시나리오를 골라 2100년 재기 · ③ 카페 · ④ 분리배출장(`fp-field.js` INQUIRY·ACT_TASKS) · ⑤ 미래 정책(`fp-society.js` SOC_TASKS). 순서는 `FPSociety.missionItems` 한 곳
+  - `fp-society.js` — [우리 사회] 탭(목표 비교·설계 요약·쟁점 메모)·과제 ⑤·탐험 지도(과제 다섯 한 줄)
+  - `fp-mission.js` — 오른쪽 위 미션 칸(지금 미션 1·다음 2, 기록 배지 `#fieldBadge` 를 머리로 품음, 숫자는 `FPSociety.missionItems`만, J 접기)
   - `fp-export.js` — 엑셀(시트 7장)·CSV 내보내기. 맨 위 `LAYOUT` 한 곳에서 시트·열 이름·순서를 고친다
   - `fp-tech-world.js` — 세계 속 기후테크(해상풍력·지붕 태양광·숲·CCUS·DAC·SMR·충전소, 개수는 `FPModel.techState`에서만)
   - `fp-stage.js` — 미터 축척 무대 공통 틀(들어가기·나오기, 렌더러 저장→복원, 사진 자세 `?stage=&shot=`)
@@ -29,7 +31,7 @@
   - `fp-stage-cafe.js` — 미니게임 ① '초록잔 카페'(일회용 컵 vs 텀블러), `fp-stage-recycle.js` — 미니게임 ② 분리배출장, `fp-stage-council.js` — 3장 기후 정책 회의실(시청)
   - `fp-recycle-items.js` — 분리배출 품목·수거함·준비·지역 규칙 데이터. **교사는 이 파일만 고쳐 품목을 넣고 뺀다**
 - `tools/build_single_html.py` — 단일 HTML 빌더, `tools/test_*.js`·`check_*.js` — 검사
-  - 4차 검사: `tools/test_fp_model.js`(1인칭 = 조감 엔진 같은 해 같은 값), `test_actions.js`(문헌값 1-5 표 ±1 %), `test_recycle_items.js`(품목 데이터), `test_society.js`(문헌값 6-3 표 ±1 %·쟁점 문구), `test_fp_stage.js`(무대 품질 규칙·렌더러 복원), `test_export.js`(내보내기 표)
+  - 4차 검사: `tools/test_fp_model.js`(1인칭 = 조감 엔진 같은 해 같은 값), `test_actions.js`(문헌값 1-5 표 ±1 %), `test_recycle_items.js`(품목 데이터), `test_society.js`(문헌값 6-3 표 ±1 %·쟁점 문구), `test_fp_stage.js`(무대 품질 규칙·렌더러 복원·회의실 확대 카드), `test_export.js`(내보내기 표) — 화면 글 금지 표현은 `tools/banned_phrases.js` 한 곳(test_society·test_fp_stage 공용)
   - 사람 확인용 콘솔 스니펫(앱 코드 아님): `tools/check_fp_snippet.js`(1인칭 드로우콜·삼각형·FPS·글자 크기 `checkFp('all')`), `tools/stage_kit_preview.js`(무대 소품 견본), `tools/check_layout_snippet.js`(조감 4해상도)
 
 ## 실행·확인

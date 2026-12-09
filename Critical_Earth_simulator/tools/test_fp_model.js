@@ -360,12 +360,12 @@ for (const p of PATHS) {
   const WA = load(mkLS({}, 'all'));
   check('D3 저장소: 읽기까지 막혀도 오류 없이 빈 묶음', (() => { try { WA.open(); WA.updateFp(fp => { fp.ui.tab = 'actions'; }); return WA.readFp().ui.tab === 'actions'; } catch (e) { return false; } })());
 
-  // 과제 번호: 건너뜀 없이 ①② (측정) · ③④⑤ (현장), 저장된 옛 제목은 1인칭을 열 때 새 번호로(syncTitles)
-  // 4차 F5: 같은 파일에 행동 과제 ⑥~⑪(2장)이 이어 붙는다 — 여전히 빈 번호 없이
+  // 과제 번호: 4차 보완 4 — 과제 다섯. fp-field 에 ① 지금 재기 · ②③④, ⑤ 는 fp-society. 빈 번호 없이
+  //   예전 번호(⑩⑪)로 저장된 카페·분리배출 제목은 1인칭을 열 때 새 번호로(syncTaskTitles, init 에서)
   const fc = read('firstperson/fp-field.js');
-  const titles = [...fc.matchAll(/title: '([①-⑳])/g)].map(m => m[1]).join('');
-  check('D3·F5 과제 번호 건너뜀 없음 (①②③④⑤ + 행동 ⑥~⑪)', titles === '①②③④⑤⑥⑦⑧⑨⑩⑪', titles);
-  check('D3 저장된 현장 과제 제목을 새 번호로 고침 (FieldStore.syncTitles, init 에서)', /syncTitles\(\)\s*\{/.test(fc) && /FieldStore\.syncTitles\(\)/.test(fc));
+  const titles = [...fc.matchAll(/title: '([①-⑳])/g)].map(m => m[1]).join('') + [...read('firstperson/fp-society.js').matchAll(/title: '([①-⑳])/g)].map(m => m[1]).join('');
+  check('보완4 과제 번호 = ①②③④⑤ (fp-field ①~④ + fp-society ⑤, 건너뜀 없음)', titles === '①②③④⑤', titles);
+  check('보완4 예전 번호로 저장된 과제 제목을 새 번호로 고침 (FPField.syncTaskTitles, init 에서)', /FPField\.syncTaskTitles = function/.test(fc) && /this\.syncTaskTitles\(\)/.test(fc));
   check('D3 fp-field 는 저장소를 WorksheetStore 로만 (localStorage 직접 접근 없음)', !/localStorage/.test(fc.replace(/\/\/.*$/gm, '')));
   // 패널: 오른쪽 40 % · 탭 4개 WAI-ARIA · 옛 야장·설정창 없음 · Esc 처리 · 캔버스 칸 크기
   const html = read('firstperson/index.html'), css = read('firstperson/style.css'), sh = read('firstperson/fp-sheet.js');
@@ -497,7 +497,7 @@ for (const p of PATHS) {
   // fp-field.js 를 DOM 없이 불러 묶음(summary)·CSV 만 본다 — 맨 위 코드는 상수·함수 정의뿐이다
   const c4 = vm.createContext({ FPModel: FM, console, Math, Map, Set, Object, Number, String, JSON, Array, isFinite });
   vm.runInContext(read('firstperson/fp-field.js'), c4, { filename: 'fp-field.js' });
-  const F = vm.runInContext('FPField', c4), TASKS = vm.runInContext('FIELD_TASKS', c4);
+  const F = vm.runInContext('FPField', c4);
   const row = (n, year, branch, branchKo, path, value) => ({ n, year, branch, branchKo, path, kind: 'temp', kindKo: '온도', spot: 'airCity', spotKo: '도심 대기', zone: 'city',
     value, unit: '°C', x: 1, z: 2, co2: 0, sw: null, waterTemp: null, pco2Sw: 400, wind: '무풍', gameTime: null, hour: null, iso: 't' });
   F.rows = [row(1, 2026, 'now', '현재', 'ssp245', 15), row(2, 2026, 'now', '현재', 'ssp245', 15.2),
@@ -522,9 +522,9 @@ for (const p of PATHS) {
   check('E3·F3 현재까지의 기록 경로 = 기준 경로(D6), 미래 = 사회의 선택 · 나의 미래 = mine:선택:규모:행동',
     /\(era !== 'future' \? FPModel\.BASE_PRESET/.test(mn) && /`mine:\$\{FPScenario\.choice\}:\$\{FPActions\.scale\}:/.test(mn) && /: FPScenario\.choice\)\) \+ city;/.test(mn));
   check('E3 표에 연도·갈래 칸 (지점별 반복측정 · 최근 측정)', (read('firstperson/index.html').match(/<th>연도·갈래<\/th>/g) || []).length === 2);
-  // 현장 과제 ③~⑤ 의 두 연도와 [O년으로 가기]
-  check('E3 현장 과제 연도 [NOW_YEAR, 2100] (예전 [2023, 2100])', TASKS.length === 3 && TASKS.every(t => t.years.join() === [FM.NOW_YEAR, 2100].join()), TASKS.map(t => t.years.join('·')).join(' / '));
-  check('E3 [O년으로 가기] = goTo(y, \'base\')', /FPScenario\.goTo\(y, 'base'\)/.test(fc) && !/FPScenario\.goYear\(/.test(fc.replace(/\/\/.*$/gm, '')));
+  // 4차 보완 4: 현장 과제 ③~⑤(두 연도 관찰)는 뺐다 — 연도 이동은 과제 ②의 [2100년으로 가기](기준 미래 base, goTo 한 통로)
+  check('보완4 과제 ② [2100년으로 가기] = goTo(2100, \'base\') (옛 goYear 없음)', /\{ act: 'go', year: FUTURE_YEAR, branch: 'base', label: '2100년으로 가기' \}/.test(fc)
+    && /FPScenario\.goTo\(y, br\)/.test(fc) && !/FPScenario\.goYear\(/.test(fc.replace(/\/\/.*$/gm, '')));
   check('E3 과제 글에 옛 「연도 · 배출 경로」 안내 없음 (타임라인으로)', !/연도 · 배출 경로/.test(fc));
 }
 
@@ -605,6 +605,49 @@ for (const p of PATHS) {
     `2100 ${at(ndcRun, 2100).ppm.toFixed(1)} ppm`);
   check('F3 경로 캐시: 같은 경로는 같은 실행, 나의 미래는 캐시하지 않음(fp-main 한 칸)', FM.pathRun('ndc') === ndcRun
     && FM.mineRun('ssp245', null, ALL, 'korea') !== FM.mineRun('ssp245', null, ALL, 'korea'));
+}
+
+// ── 4차 보완 1: 미션 칸 (firstperson/fp-mission.js) ─────────────────────────────
+{
+  const html = read('firstperson/index.html'), css = read('firstperson/style.css'), pl = read('firstperson/fp-player.js');
+  const ms = read('firstperson/fp-mission.js'), field = read('firstperson/fp-field.js'), soc = read('firstperson/fp-society.js');
+  const strip = t => t.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const box = (html.match(/<section id="mission"[\s\S]*?\n<\/section>/) || [''])[0];
+  check('보완1 미션 칸 #mission 이 있고 기록 배지 #fieldBadge 를 머리로 품었다(배지가 따로 떠 있지 않음)',
+    !!box && /id="fieldBadge"/.test(box) && (html.match(/id="fieldBadge"/g) || []).length === 1 && /id="msTitle"/.test(box) && /id="msNext"/.test(box));
+  check('보완1·4 숫자 출처 = FPSociety.missionItems(탐험 지도·배지와 같은 목록)·fracOf, 갱신은 FPField.updateBadge 끝에서',
+    /FPSociety\.missionItems\(fp, /.test(ms) && /FPSociety\.fracOf/.test(ms) && /FPMission\.update\(\)/.test((field.match(/FPField\.updateBadge = function[\s\S]*?\n};/) || [''])[0])
+    && /taskProgress, missionItems, fracOf/.test(soc) && /FPSociety\.missionItems\(fp, this\.rows\)/.test(field) && !/\/15|\b15\b/.test(strip(ms)));
+  check('보완1 할 일 문구 = 과제 정의의 goal 글 그대로(missionItems 의 todo)', /todo: p\.task\.goal/.test(soc) && /cur\.todo/.test(ms));
+  check('보완1 J 키 = e.code \'KeyJ\'(한글 ㅓ 같음, 글 칸 무시 규칙 뒤) · 조작법 표·키 안내에 J',
+    /e\.code === 'KeyJ'[\s\S]{0,80}FPMission\.toggle\(\)/.test(pl) && pl.indexOf("'KeyJ'") > pl.indexOf("closest('input[type=\"text\"], textarea, select')")
+    && /<span class="key">J<\/span>미션/.test((html.match(/<div id="keyLine"[\s\S]*?<\/div>/) || [''])[0])
+    && /<span class="key">J<\/span><\/td><td>[^<]*미션/.test(html));
+  check('보완1 숨김: 학습지가 열리면(body.sheet-open)·무대 안(body.in-stage)', /body\.sheet-open[^{]*#mission[^{]*\{[^}]*display: none/.test(css)
+    && /body\.in-stage[^{]*#mission[^{]*\{[^}]*display: none/.test(css));
+  check('보완1·4 접힘 저장 = fp.ui.missionCollapsed, 장이 없어져 장 고정·[자동] 없음', /ui\.missionCollapsed = /.test(ms) && !/missionChapter = |msAuto|FPMission\.pin/.test(strip(ms) + strip(soc) + strip(html)));
+  const order = f => [...strip(f).matchAll(/fp-(society|mission|export)\.js/g)].map(m => m[1]).join(',');
+  check('보완1 읽는 순서 fp-society → fp-mission → fp-export (index.html = 빌더 FP_JS)', order(html) === 'society,mission,export' && order(read('tools/build_single_html.py')) === 'society,mission,export');
+  check('보완1 움직임 줄이기면 미션 완료 강조에 효과 없음', /prefers-reduced-motion: reduce\)[^\n]*#mission\.is-anim \.ms-done \{ animation: none/.test(css) && /is-anim', !reduced\(\)/.test(ms));
+  // '지금 미션 고르기'를 vm 으로 — 읽는 순간 DOM 을 건드리지 않아야 한다
+  const cm = vm.createContext({ console, Math, Number, Array, String });
+  vm.runInContext(ms, cm, { filename: 'fp-mission.js' });
+  const FMi = vm.runInContext('FPMission', cm);
+  const it = (key, done) => ({ key, title: key, done, frac: done ? 1 : 0 });
+  // 4차 보완 4: 과제 다섯 한 줄 — 지금 = 순서대로 덜 끝난 첫 과제, 다음 = 그 뒤의 덜 끝난 둘(끝낸 과제는 건너뜀)
+  const five = [it('now', true), it('future_measure', false), it('act_cafe', true), it('act_recycle', false), it('soc_design', false)];
+  const p1 = FMi.pickMission(five);
+  check('보완4 지금 미션 = 덜 끝난 첫 과제(②) · 다음 = 그 뒤 덜 끝난 둘(③ 끝냄 → ④⑤) · 완료 수 2/5',
+    p1.cur.key === 'future_measure' && p1.next.map(x => x.key).join() === 'act_recycle,soc_design' && p1.done === 2 && p1.total === 5 && !p1.allDone);
+  five[1].done = true;
+  const p3 = FMi.pickMission(five);
+  check('보완4 완료 뒤 다음 미션으로(② 완료 → ④)', p3.cur.key === 'act_recycle' && p3.next.map(x => x.key).join() === 'soc_design');
+  const p5 = FMi.pickMission(five.map(x => ({ ...x, done: true })));
+  check('보완4 다섯 모두 끝나면 지금 미션 없음 · 모두 완료', !p5.cur && p5.allDone && p5.done === 5);
+  check('보완4 빈 목록이어도 오류 없음', FMi.pickMission([]).allDone && FMi.pickMission(null).cur === null);
+  check('보완1 진행 표시 = 과제의 세부 개수(\'냉수대 분석 3/5회\', 개수 조건엔 \'회\' 없음)',
+    FMi.subText({ label: '냉수대 분석', n: 3, goal: 5 }) === '냉수대 분석 3/5회' && FMi.subText({ label: '행동 3개 이상 고름', n: 7, goal: 3 }) === '행동 3개 이상 고름 3/3'
+    && FMi.subText({ label: '달라진 점', ok: false }) === '달라진 점');
 }
 
 console.log(fails ? `\n실패 ${fails}건` : '\n전부 통과');

@@ -51,6 +51,11 @@ for (const bg of ['fp패널(검은 장면 위)', 'fp패널(흰 하늘 위)']) {
 pairs.push(['--ctl-rec', '--paper-2', '1인칭 학습지 머리 기록 수']);
 // 완료한 과제 카드(--ctl-scen-bg) 위 글자, 과제 안내 상자
 for (const fg of ['--ink', '--ink-2', '--ink-3']) pairs.push([fg, '--ctl-scen-bg', '1인칭 완료 과제 카드·안내']);
+// 4차 보완 1·3: 미션 칸 진행 조건 글(--paper-3 바탕) · 회의실 확대 카드 — 잠김 배지(종이 위 --warn), 잠김 설명(--warn-bg 위 --ink), 여는 카드 칩
+pairs.push(['--ink-2', '--paper-3', '1인칭 미션 칸 진행 조건']);
+pairs.push(['--warn', '--paper', '회의실 확대 카드 잠김 배지']);
+pairs.push(['--ink', '--warn-bg', '회의실 확대 카드 잠김 설명']);
+pairs.push(['--warn', '--paper-2', '회의실 확대 카드 쟁점 제목']);
 // 계측기 표시창(LCD) — 어두운 기기 화면 위 숫자·단위·상태 글자
 for (const k of ['label', 'ok', 'busy', 'idle', 'err', 'co2', 'temp', 'ph', 'sea', 'alarm', 'caution']) pairs.push([`--lcd-${k}`, '--lcd-bg', '1인칭 계측기 표시창']);
 // 자연 지구 회색은 선 색으로만 쓴다(글자에는 쓰지 않음) — 3:1(그래픽 요소 기준)만 본다

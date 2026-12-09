@@ -350,8 +350,8 @@ check('④ 행동 없음 → 배출 함수가 기준과 모든 해에 같다', (
   // 로드 순서: fp-timeline 뒤, fp-tools 앞 — HTML 과 빌더 목록이 같은가
   const fpHtml = read('firstperson/index.html'), bld = read('tools/build_single_html.py');
   check('F2 로드 순서: fp-timeline → fp-actions → fp-tools (HTML · 빌더 FP_JS)',
-    /fp-timeline\.js"><\/script>\s*(<!--[^]*?-->\s*)?<script src="fp-actions\.js"><\/script>\s*(<!--[^]*?-->\s*<script src="fp-society\.js"><\/script>\s*)?(<!--[^]*?-->\s*<script src="fp-export\.js"><\/script>\s*)?<script src="fp-tools\.js">/.test(fpHtml)   // 4차 T4: [우리 사회] 탭이 fp-actions 바로 뒤에, 4차 G1: 내보내기(fp-export)가 그 뒤에 올 수 있다
-    && /"firstperson\/fp-timeline\.js",\s*"firstperson\/fp-actions\.js", ("firstperson\/fp-society\.js", )?("firstperson\/fp-export\.js", )?"firstperson\/fp-tools\.js"/.test(bld));
+    /fp-timeline\.js"><\/script>\s*(<!--[^]*?-->\s*)?<script src="fp-actions\.js"><\/script>\s*(<!--[^]*?-->\s*<script src="fp-society\.js"><\/script>\s*)?(<!--[^]*?-->\s*<script src="fp-mission\.js"><\/script>\s*)?(<!--[^]*?-->\s*<script src="fp-export\.js"><\/script>\s*)?<script src="fp-tools\.js">/.test(fpHtml)   // 4차 T4: [우리 사회] 탭이 fp-actions 바로 뒤에, 4차 보완 1: 미션 칸(fp-mission)이 그 뒤에, 4차 G1: 내보내기(fp-export)가 그 뒤에 올 수 있다
+    && /"firstperson\/fp-timeline\.js",\s*"firstperson\/fp-actions\.js", ("firstperson\/fp-society\.js", )?("firstperson\/fp-mission\.js", )?("firstperson\/fp-export\.js", )?"firstperson\/fp-tools\.js"/.test(bld));
   check('F2 E 키는 e.code 로 받는다(한글 자판 ㄷ, 함정 5)', /e\.code === 'KeyE'/.test(read('firstperson/fp-player.js')));
   // F3: 사회의 선택 SSP 세 설명은 조감 미래 예측 PRESET_DESC 와 같은 글(F §3 '같은 이름·PRESET_DESC 문구')
   const tf = read('js/tab-future.js');
@@ -408,7 +408,8 @@ check('④ 행동 없음 → 배출 함수가 기준과 모든 해에 같다', (
   }
 }
 
-// ── F5: 행동 과제 ⑥~⑪ (firstperson/fp-field.js — 학습지 [과제] 탭 2장) ─────────────────
+// ── 4차 보완 4: 과제 다섯 중 ①②③④ (firstperson/fp-field.js — 학습지 [과제] 탭) ─────────────────
+// 예전 F5 행동 과제 ⑥~⑪은 ③ 카페 · ④ 분리배출장만 남기고 뺐다(사람 결정 2026-12-09). ① 지금 재기 · ② 시나리오 2100년 재기를 새로 넣었다.
 // 판정은 기록 수·글 유무·체험 여부로만(2차 이후 원칙) — 잰 값이 맞는지, 차이가 났는지는 보지 않는다(F §5).
 // fp-field.js 맨 위 코드는 상수·함수 정의뿐이라 DOM 없이 불러 순수 함수(actionTaskProgress·meanGap)만 본다.
 {
@@ -417,88 +418,74 @@ check('④ 행동 없음 → 배출 함수가 기준과 모든 해에 같다', (
     WorksheetStore: { readFp: () => store } });
   vm.runInContext(read('firstperson/fp-field.js'), fctx, { filename: 'firstperson/fp-field.js' });
   const F = vm.runInContext('FPField', fctx);
-  const T = F.ACT_TASKS;
+  const T = F.ACT_TASKS, INQ = vm.runInContext('INQUIRY', fctx);
   const soc = read('firstperson/fp-society.js'), field = read('firstperson/fp-field.js'), html = read('firstperson/index.html');
-  check('F5 과제 여섯 = act_size·act_future·act_city·act_society·act_cafe·act_recycle, 번호 ⑥~⑪ = 탐험 지도 2장 줄(FPSociety.CHAPTERS)',
-    T.map(t => t.id).join() === 'act_size,act_future,act_city,act_society,act_cafe,act_recycle' && T.map(t => t.no).join('') === '⑥⑦⑧⑨⑩⑪'
-    && T.every(t => t.title.startsWith(t.no + ' ')) && /role: '시민'[^\n]*nos: '⑥~⑪'/.test(soc), T.map(t => t.title).join(' · '));
-  const P = (fp, rows, n) => Object.fromEntries(F.actionTaskProgress(fp, rows, n).map(p => [p.task.id, p]));
-  const none = P({ tasks: {}, actions: {} }, [], 0);
-  check('F5 아무것도 안 했으면 여섯 다 미완료 · 진행 0', Object.values(none).every(p => !p.done && p.frac === 0));
-  // ⑥ 행동 3개 + 글 두 칸
-  const tx = { act_size: { obs: { '가장 큰 행동 · 가장 작은 행동': '비행 · 텀블러' }, diff: '약 286배' } };
-  check('F5 ⑥ 행동 2개면 글이 있어도 미완료, 3개 + 글 두 칸이면 완료',
-    !P({ tasks: tx }, [], 2).act_size.done && P({ tasks: tx }, [], 3).act_size.done && !P({ tasks: { act_size: { obs: {}, diff: 'x' } } }, [], 4).act_size.done);
-  // ⑦ 2100 · CO₂ · 같은 자리 · 같은 사회의 선택에서 기준 5 + 나의 5 + 글
-  const rows = [];
-  const add = (n, o) => { for (let i = 0; i < n; i++) rows.push({ kind: 'co2', spot: 'airCity', ...o, value: o.value != null ? o.value + (i % 2 ? 3 : -3) : 500 }); };
-  const MINE = 'mine:ssp245:korea:bike+flight+transit';
-  add(5, { year: 2100, branch: 'base', path: 'ssp245', value: 548 });
-  add(4, { year: 2100, branch: 'mine', path: MINE, value: 548 });
-  add(3, { year: 2100, branch: 'mine', path: 'mine:ssp245:world:bike+flight+transit', value: 543 });   // 다른 규모 = 다른 묶음
-  add(5, { year: 2100, branch: 'mine', path: MINE, spot: 'airGreen', value: 540 });                    // 다른 자리
-  add(5, { year: 2100, branch: 'mine', path: 'mine:ssp119:korea:bike', value: 400 });                  // 다른 사회의 선택
-  const fd = { tasks: { act_future: { obs: {}, diff: '구분 안 됨' } } };
-  let p7 = P(fd, rows, 3).act_future;
-  check('F5 ⑦ 같은 자리·같은 경로·같은 나의 행동 묶음만 센다 — 기준 5 · 나의 4 면 미완료', !p7.done && p7.subs[0].n === 5 && p7.subs[1].n === 4,
-    p7.subs.map(s => `${s.label} ${s.n == null ? (s.ok ? 'O' : 'X') : s.n}`).join(' · '));
-  add(1, { year: 2100, branch: 'mine', path: MINE, value: 600 });
-  p7 = P(fd, rows, 3).act_future;
-  check('F5 ⑦ 나의 미래 다섯째 기록 + 글이면 완료 (값이 기준보다 커도 — 판정은 수·글만)', p7.done && p7.subs[1].n === 5, `평균 차이 ${p7.gap.d.toFixed(2)} ppm`);
-  check('F5 ⑦ 글이 비면 미완료', !P({ tasks: {} }, rows, 3).act_future.done);
+  check('보완4 과제 ① = 지금 재기 하나(id now, 도심 CO₂ 3 · 바다 pH 3), ②③④ = future_measure·act_cafe·act_recycle (카페·분리배출 id 는 예전 그대로 — 쓴 글이 이어짐)',
+    INQ.length === 1 && INQ[0].id === 'now' && INQ[0].subs.map(s => s.goal).join() === '3,3'
+    && T.map(t => t.id).join() === 'future_measure,act_cafe,act_recycle' && T.map(t => t.no).join('') === '②③④' && T.every(t => t.title.startsWith(t.no + ' ')),
+    T.map(t => t.title).join(' · '));
+  // ① 현재(NOW_YEAR) · '우리 도시' 참여 없음 · 도심 대기 CO₂ / 바다 pH 만
+  const NOW = FM.NOW_YEAR;
+  const r1 = [];
+  const add1 = (n, o) => { for (let i = 0; i < n; i++) r1.push({ year: NOW, branch: 'now', path: 'ssp245', kind: 'co2', spot: 'airCity', value: 425, ...o }); };
+  add1(3, {}); add1(2, { kind: 'ph', spot: 'sea', value: 8.05 });
+  add1(5, { spot: 'airGreen' }); add1(5, { path: 'ssp245:city42' }); add1(5, { kind: 'ph', spot: 'sea', year: 2100, branch: 'base' });
+  const cnt = rows => INQ[0].subs.map(s => rows.filter(s.test).length).join();
+  check('보완4 ① 지금(2026) 도심 CO₂·바다 pH 만 센다 — 녹지 CO₂·우리 도시 참여 중·2100년 기록은 세지 않음', cnt(r1) === '3,2', cnt(r1));
+  // ② 2100 · 기준 미래 · 시나리오(path 앞 조각) 하나로 묶어 CO₂ 3 · pH 3 + 글
+  const P = (fp, rows) => Object.fromEntries(F.actionTaskProgress(fp, rows, { co2: 8, ph: 0.02 }).map(p => [p.task.id, p]));
+  const none = P({ tasks: {}, actions: {} }, []);
+  check('보완4 아무것도 안 했으면 ②③④ 미완료 · 진행 0', Object.values(none).every(p => !p.done && p.frac === 0));
+  const rows = r1.slice(0, 5);
+  const add = (n, o) => { for (let i = 0; i < n; i++) rows.push({ year: 2100, branch: 'base', path: 'ssp119', kind: 'co2', spot: 'airCity', value: 357 + (i % 2 ? 3 : -3), ...o }); };
+  add(3, {}); add(2, { kind: 'ph', spot: 'sea', value: 8.10 });
+  add(4, { path: 'ssp245', value: 548 });                       // 다른 시나리오 — 섞지 않는다(CO₂ 4 + pH 0 = 3점 < 5점)
+  add(5, { branch: 'mine', path: 'mine:ssp119:korea:bike' });   // 나의 미래 갈래는 세지 않는다
+  add(5, { path: 'ssp119:city42' });                            // 우리 도시 참여 중은 세지 않는다
+  add(5, { spot: 'airGreen' });                                 // 녹지 CO₂ 는 세지 않는다
+  const fd = { tasks: { future_measure: { obs: {}, diff: '1.5 °C 경로라 CO₂가 낮다' } } };
+  let p2 = P(fd, rows).future_measure;
+  check('보완4 ② 같은 시나리오(1.5 °C) 한 묶음만 센다 — CO₂ 3 · pH 2 면 미완료, 다른 시나리오·나의 미래·우리 도시·녹지는 빼고',
+    !p2.done && p2.path === 'ssp119' && p2.subs.slice(0, 2).map(s => s.n).join() === '3,2', `${p2.path} ${p2.subs.map(s => s.n == null ? (s.ok ? 'O' : 'X') : s.n).join('·')}`);
+  add(1, { kind: 'ph', spot: 'sea', value: 8.10 });
+  p2 = P(fd, rows).future_measure;
+  check('보완4 ② 셋째 pH + 글이면 완료 (판정은 수·글만)', p2.done && p2.subs.slice(0, 2).map(s => s.n).join() === '3,3');
+  check('보완4 ② 글이 비면 미완료', !P({ tasks: {} }, rows).future_measure.done);
+  check('보완4 ② 지금(①) 평균과 견준 평균 차이 vs 계측 오차 — CO₂ 425 → 357(구분됨)', p2.gap && p2.gap.co2 && p2.gap.co2.na === 3 && p2.gap.co2.nb === 3
+    && Math.abs(p2.gap.co2.ma - 425) < 1e-9 && p2.gap.co2.distinct && p2.gap.ph && p2.gap.ph.nb === 3, p2.gap && p2.gap.co2 ? `차이 ${p2.gap.co2.d.toFixed(1)} ± ${p2.gap.co2.err.toFixed(1)} ppm` : '');
   // §6-4 정직한 체감: 평균 차이 vs 계측 오차(2 × √(s²/na + s²/nb), s = max(σ, 표본표준편차))
   const g0 = F.meanGap([548, 548, 548, 548, 548], [547.85, 547.85, 547.85, 547.85, 547.85], 8);
   const g1 = F.meanGap([548, 548, 548, 548, 548], [357, 357, 357, 357, 357], 8);
-  check('F5 §6-4 대한민국 규모 차이(−0.15 ppm)는 5회씩이면 계측 오차(±10.1)보다 작아 "구분할 수 없어요", 사회의 선택(−191)은 구분됨',
+  check('F5 §6-4 작은 차이(−0.15 ppm)는 5회씩이면 계측 오차(±10.1)보다 작아 "구분할 수 없어요", 사회의 선택(−191)은 구분됨',
     !g0.distinct && Math.abs(g0.err - 2 * Math.sqrt(2 * 64 / 5)) < 1e-9 && g1.distinct, `±${g0.err.toFixed(2)} ppm`);
   const g2 = F.meanGap([500, 520, 480], [500], 8);
   check('F5 §6-4 흩어짐이 σ보다 크면 표본표준편차를 쓴다(보수적), 한쪽이 비면 null',
     Math.abs(g2.err - 2 * Math.sqrt(400 / 3 + 64)) < 1e-9 && F.meanGap([], [1], 8) === null);
-  // ⑧ 현재 도심 CO₂ 참여 전 5 · 후 5 (path 끝 ':cityNN'), 다른 해·다른 자리는 세지 않음
-  const r8 = [];
-  const add8 = (n, o) => { for (let i = 0; i < n; i++) r8.push({ kind: 'co2', spot: 'airCity', year: FM.NOW_YEAR, branch: 'now', path: 'ssp245', value: 445, ...o }); };
-  add8(5, {}); add8(4, { path: 'ssp245:city42', value: 435 }); add8(3, { path: 'ssp245:city21', value: 440 });
-  add8(5, { spot: 'airGreen', path: 'ssp245:city42' }); add8(5, { year: 2100, branch: 'base', path: 'ssp245:city42' });
-  const f8 = { tasks: { act_city: { obs: {}, diff: '약 10 ppm' } } };
-  const p8a = P(f8, r8, 0).act_city;
-  add8(1, { path: 'ssp245:city42', value: 435 });
-  const p8b = P(f8, r8, 0).act_city;
-  check('F5 ⑧ 현재 도심 참여 전 5 · 후 5(같은 참여 비율) + 글 — 4/5 면 미완료, 녹지·2100 기록은 세지 않음',
-    !p8a.done && p8a.subs[1].n === 4 && p8b.done && p8b.subs.map(s => s.n).slice(0, 2).join() === '5,5', `차이 ${p8b.gap.d.toFixed(1)} ppm ±${p8b.gap.err.toFixed(1)}`);
-  // ⑨ 2100 기준 미래 · 같은 자리 · 현재 정책 1 + 1.5 °C 1 + 글
-  const f9 = { tasks: { act_society: { obs: {}, diff: '사회의 선택이 훨씬 크다' } } };
-  const r9 = [{ year: 2100, branch: 'base', path: 'ssp245', kind: 'co2', spot: 'airOcean', value: 548 },
-    { year: 2100, branch: 'base', path: 'ssp119', kind: 'co2', spot: 'airGreen', value: 357 }];
-  const p9a = P(f9, r9, 0).act_society;
-  r9.push({ year: 2100, branch: 'base', path: 'ssp119', kind: 'co2', spot: 'airOcean', value: 357 });
-  const p9b = P(f9, r9, 0).act_society;
-  check('F5 ⑨ 2100 같은 자리에서 현재 정책·1.5 °C 각 한 번 이상 + 글 (다른 자리끼리는 짝이 안 됨)', !p9a.done && p9b.done && p9b.gap.distinct);
-  // ⑩⑪ 체험 기록(minigameLog) + 글
+  // ③④ 체험 기록(minigameLog) + 글
   const f10 = { tasks: { act_cafe: { obs: {}, diff: '주 3회' }, act_recycle: { obs: { '틀린 품목': '종이컵' }, diff: '코팅' } }, actions: { minigameLog: {} } };
-  const pa = P(f10, [], 0);
+  const pa = P(f10, []);
   f10.actions.minigameLog = { cafe: [{ at: 't', cup: 'disposable' }], recycle: [{ at: 't', round: 1, accuracy: 0.6, items: [] }] };
-  const pb = P(f10, [], 0);
-  check('F5 ⑩ 카페 1회(일회용 컵이어도) + 글, ⑪ 분리배출 한 판 + 글 두 칸 — 체험 전에는 미완료',
+  const pb = P(f10, []);
+  check('보완4 ③ 카페 1회(일회용 컵이어도) + 글, ④ 분리배출 한 판 + 글 두 칸 — 체험 전에는 미완료',
     !pa.act_cafe.done && !pa.act_recycle.done && pb.act_cafe.done && pb.act_recycle.done);
-  // 탐험 지도 2장 입구 FPField.actionProgress() — [{ task: {title}, done, frac }]
-  store = { tasks: tx, actions: { chosen: ['standby', 'bike', 'transit'] } };
+  // 탐험 지도·미션 칸 입구 FPField.actionProgress() — [{ task: {title}, done, frac }]
+  store = f10;
   F.rows = [];
   const ap = F.actionProgress();
-  check('F5 FPField.actionProgress() → 여섯 줄 { task.title, done, frac } (FPSociety.chapterItems 2장이 읽음), 저장값만으로 ⑥ 완료',
-    ap.length === 6 && ap.every(p => typeof p.task.title === 'string' && typeof p.done === 'boolean' && p.frac >= 0 && p.frac <= 1) && ap[0].done
-    && /FPField\.actionProgress\(\)\.map\(p => \(\{ title: p\.task\.title, done: p\.done, frac: p\.frac \}\)\)/.test(soc));
+  check('보완4 FPField.actionProgress() → 세 줄 { task.title, done, frac } (FPSociety.missionItems 가 읽음), 저장값만으로 ③④ 완료',
+    ap.length === 3 && ap.every(p => typeof p.task.title === 'string' && typeof p.done === 'boolean' && p.frac >= 0 && p.frac <= 1) && ap[1].done && ap[2].done
+    && /FPField\.actionProgress\(\)\.map\(p => item\(p, p\.task\.id/.test(soc) && /const item = \(p, key, sel\) => \(\{ title: p\.task\.title, done: p\.done, frac: p\.frac,/.test(soc));
   check('F5 저장 모양 = 현장 과제와 같음 { id, title, link, obs, diff, scenario, time } (조감 renderFp, 함정 4)',
     /fp\.tasks\[id\] \|\| \{ id, title: t\.title, link: ACT_LINK, obs: \{\} \}/.test(field) && /link: ACT_LINK, scenario: typeof FPScenario/.test(field));
   const iF = html.indexOf('id="fieldTasks"'), iA = html.indexOf('id="actTasks"'), iS = html.indexOf('id="socTasks"');
-  check('F5 [과제] 탭 자리: 현장 과제(1장) → 행동 과제 #actTasks(2장) → 사회 과제(3·4장)', iF > 0 && iA > iF && iS > iA);
-  check('F5 배지·[과제] 탭 숫자 = 네 장 과제 전체(탐험 지도와 같은 목록) — 예전 ①②만 세던 것 고침',
-    /FPSociety\.CHAPTERS\.flatMap\(c => FPSociety\.chapterItems\(c\.n, fp, this\.rows\)\)/.test(field) && !/과제 \$\{doneN\}\/\$\{INQUIRY\.length\}/.test(field)
-    && /과제 0\/15/.test(html));
+  check('보완4 [과제] 탭 자리: ① #fieldTasks → ②③④ #actTasks → ⑤ #socTasks (권하는 순서 그대로)', iF > 0 && iA > iF && iS > iA);
+  check('보완4 배지·[과제] 탭 숫자 = 과제 다섯(탐험 지도와 같은 목록 missionItems), 처음 글 \'과제 0/5\'',
+    /FPSociety\.missionItems\(fp, this\.rows\)/.test(field) && (html.match(/0\/5</g) || []).length === 2 && !/0\/15/.test(html));
   // 문구 점검(F §5, 3차 D2 방식): 무력감·과장·CO₂를 조작 대상으로 쓰는 말 0건 — 1인칭 화면 글 전체(주석 제외)
   const fpFiles = fs.readdirSync(path.join(ROOT, 'firstperson')).filter(f => f.endsWith('.js')).map(f => 'firstperson/' + f);
   const strs = fpFiles.map(f => (read(f).replace(/\/\/.*$/gm, '').match(/'[^'\n]*'|`[^`]*`/g) || []).join('\n')).join('\n') + '\n' + html.replace(/<!--[\s\S]*?-->/g, '');
   const BAN = [/소용없|의미 없/, /지구를 구|해결된다|해결돼요/, /CO(₂|2)\s*(를|을|농도를)\s*(올리|올려|내리|내려|높이|높여|낮추|낮춰)/];
-  check('F5 문구 점검: 1인칭 화면 글에 무력감·과장·\'CO₂를 올리면/내리면\' 0건 (과제 ② \'CO₂를 높여 보세요\' 고침)', !BAN.some(re => re.test(strs)), BAN.filter(re => re.test(strs)).map(String).join(', '));
+  check('F5 문구 점검: 1인칭 화면 글에 무력감·과장·\'CO₂를 올리면/내리면\' 0건', !BAN.some(re => re.test(strs)), BAN.filter(re => re.test(strs)).map(String).join(', '));
 }
 
 console.log(fails ? `\n실패 ${fails}건` : '\n전부 통과');

@@ -360,6 +360,101 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
         && /S\.useDesign = /.test(fm) && /FPActions\.councilHook = /.test(fm));
     }
     check('효과음 없음 · 투명 재질(transmission·유리·PET) 0 — 장면을 한 번 더 그리는 투명 패스 없음(함정 15·드로우콜 ≤ 120)', !/\bAudio\b|AudioContext/.test(src) && !/kit\.mat\.(glass|clearPET)|transmission/.test(src));
+
+    // ── 4차 보완 3: 확대 카드 ──
+    {
+      const css = read('firstperson/style.css'), { SOURCES } = require(path.join(ROOT, 'js', 'sources.js'));
+      check('보완3 확대 카드 요소(.cs-zoom) — 오른쪽 판 왼쪽 칸의 가운데 아래, 움직임 줄이기면 페이드 없음',
+        /<section class="cs-zoom" role="tooltip"/.test(raw) && /\.cs-zoom \{[^}]*bottom: 16px; left: calc\(\(100% - min\(30%, 420px\) - 16px\) \/ 2\)/.test(css)
+        && /prefers-reduced-motion: reduce\) \{ \.cs-zoom \{ transition: none/.test(css) && /classList\.toggle\('no-fade', !!instant\)/.test(src));
+      check('보완3 연결: hover(올리면 바로·떠나면 0.3초) · Tab 초점(FPStage.focused 를 update 에서) · pick(누른 뒤 1.5초) · refresh 뒤 다시 그림',
+        /if \(on\) \{ zoom\.hover = obj\.userData\.card;/.test(src) && /zoom\.leaveT = ZOOM_GRACE/.test(src) && /const f = FPStage\.focused, fc = \(f && f\.userData && f\.userData\.card\) \|\| null;/.test(src)
+        && /press\(card\); zoom\.hold = card; zoom\.holdT = ZOOM_HOLD;/.test(src) && /const ZOOM_HOLD = 1\.5, ZOOM_GRACE = 0\.3;/.test(src) && /saveDraft\(\);\s*\n\s*zoomSync\(\);/.test(src)
+        && /onExit\(\) \{[^}]*zoomReset\(\)/.test(src));
+      // 13장 × 상태(안 놓음 · 1·2·3단계 · 잠김 · 잠김 뒤 한 번 더) — 내용이 SocietyCore 에서 오는가
+      const LN = vm.runInContext('EarthSystem.LEVER_NOW', c3);
+      const states = [];
+      for (const t of SC.TECH_CARDS) {
+        states.push({ kind: 'tech', def: t, placed: false, shown: null, max: 3, blocked: false });
+        t.levels.forEach(v => states.push({ kind: 'tech', def: t, placed: true, shown: v, max: 3, blocked: false }));
+        states.push({ kind: 'tech', def: t, placed: true, shown: t.levels[1], max: 2, blocked: false });
+        states.push({ kind: 'tech', def: t, placed: true, shown: t.levels[1], max: 2, blocked: true });
+      }
+      for (const p of SC.POLICY_CARDS) for (const placed of [false, true]) states.push({ kind: 'policy', def: p, placed, shown: null, max: 3, blocked: false });
+      const bad = [];
+      const html = states.map(st => {
+        const z = CC.zoomInfo(st), t = st.def, is = t.issue ? SC.issues[t.issue] : null;
+        if (z.label !== t.label || z.src !== t.src) bad.push(`${t.id} 이름·출처`);
+        if (is && (!z.issue || z.issue.pro !== is.pro[0] || z.issue.con !== is.con[0] || z.issue.title !== is.title || z.issue.src !== is.src)) bad.push(`${t.id} 쟁점`);
+        if (!is && z.issue) bad.push(`${t.id} 쟁점 없는데 있음`);
+        if (st.kind === 'tech') {
+          if (z.levels.map(l => l.text).join('|') !== t.levels.map(v => CC.fmtValue(t, v)).join('|')) bad.push(`${t.id} 단계 값`);
+          if ((st.max < 3) !== !!z.lock || (z.lock && (z.lock.note !== SC.UNLOCK_NOTE || z.lock.keys.join() !== CC.keyNames(t.id).join()))) bad.push(`${t.id} 잠김`);
+          const n = CC.nextPress(t, st.placed, st.placed ? st.shown : null, st.max, st.blocked);
+          if ((n.action === 'remove') !== (z.next === '카드를 빼요')) bad.push(`${t.id} 누르면`);
+          if (!z.desc.includes(CC.fmtValue(t, t.lever === 'ccs' ? 0 : LN[t.lever]))) bad.push(`${t.id} 지금 값`);
+        } else if (z.opens.join() !== t.opens.map(id => SC.TECH_CARDS.find(c => c.id === id).label).join()) bad.push(`${t.id} 여는 카드`);
+        return CC.zoomHtml(z, k => `[${k}]`);
+      });
+      check(`보완3 확대 카드 내용 = SocietyCore 그대로(이름·단계 값·지금 값·열쇠·UNLOCK_NOTE·여는 카드·쟁점 찬성/우려 첫 줄 — ${states.length}가지 상태)`, !bad.length, bad.slice(0, 4).join(', '));
+      check('보완3 쟁점 카드(원자력·포집 둘·태양광과 풍력·탄소 가격제)는 \'쟁점\' 표시 + 찬성·우려 한 줄씩(같은 분량)',
+        html.filter(h => /cz-tag is-issue/.test(h)).length === states.filter(s => s.def.issue).length
+        && html.every(h => (h.match(/<b>찬성<\/b>/g) || []).length === (h.match(/<b>우려<\/b>/g) || []).length && (h.match(/<b>찬성<\/b>/g) || []).length <= 1));
+      check('보완3 ⓘ = 기존 등록부 키(카드 src · 쟁점 src · 열쇠 UNLOCK_SRC)', html.every(h => [...h.matchAll(/\[([a-z0-9_]+)\]/g)].every(m => SOURCES[m[1]])),
+        [...new Set(html.flatMap(h => [...h.matchAll(/\[([a-z0-9_]+)\]/g)].map(m => m[1])).filter(k => !SOURCES[k]))].join(', '));
+      // 금지 표현(test_society 와 같은 규칙 — tools/banned_phrases.js)
+      const BANNED = require('./banned_phrases.js');
+      const txt = html.map(h => h.replace(/<[^>]+>/g, ' '));
+      const hits = BANNED.filter(([re]) => txt.some(t => re.test(t))).map(([, why]) => why);
+      check('보완3 문구 점검: 확대 카드 글 금지 표현 0건(tools/banned_phrases.js = test_society 규칙)', hits.length === 0, hits.join(', '));
+      // 새 숫자 없음 ① 화면 글의 숫자는 모두 SocietyCore 에서 온 글(단계 값·지금 값·이름·쟁점·안내)이나 단계 번호(1·2·3)·2050년
+      const allow = new Set(['1', '2', '3', '2050']);
+      const addNums = s => (String(s).match(/\d+(?:\.\d+)?/g) || []).forEach(n => allow.add(n));
+      for (const t of SC.TECH_CARDS) { t.levels.forEach(v => addNums(CC.fmtValue(t, v))); addNums(CC.fmtValue(t, t.lever === 'ccs' ? 0 : LN[t.lever])); addNums(t.label); }
+      for (const p of SC.POLICY_CARDS) { addNums(p.label); addNums(CC.policyText(p)); }
+      for (const is of Object.values(SC.issues)) [is.title, is.pro[0], is.con[0]].forEach(addNums);
+      addNums(SC.UNLOCK_NOTE);
+      const newNums = [...new Set(txt.flatMap(t => (t.replace(/\[[a-z0-9_]+\]/g, '').match(/\d+(?:\.\d+)?/g) || [])).filter(n => !allow.has(n)))];
+      check('보완3 새 숫자 없음 ① 확대 카드 글의 숫자 ⊂ SocietyCore 글·값 + 단계 번호·2050년', newNums.length === 0, newNums.join(', '));
+      // ② 확대 카드 코드(zoomInfo·zoomHtml)에 숫자 리터럴은 0~3(첨자·단계 번호)뿐 — 글자·주석 밖
+      const zsrc = src.slice(src.indexOf('function zoomInfo'), src.indexOf('function drawIconTo'));
+      let codeOnly = '', i = 0, depth = [];
+      while (i < zsrc.length) {   // 따옴표 글·템플릿 글은 건너뛰고 ${…} 안의 코드만 남긴다
+        const ch = zsrc[i];
+        if (depth.length && depth[depth.length - 1] === '`') {
+          if (ch === '\\') { i += 2; continue; }
+          if (ch === '`') { depth.pop(); i++; continue; }
+          if (ch === '$' && zsrc[i + 1] === '{') { depth.push('{'); i += 2; continue; }
+          i++; continue;
+        }
+        if (ch === "'" ) { const j = zsrc.indexOf("'", i + 1); i = j + 1; continue; }
+        if (ch === '`') { depth.push('`'); i++; continue; }
+        if (ch === '{' && depth.length) depth.push('{');
+        if (ch === '}' && depth.length && depth[depth.length - 1] === '{') { depth.pop(); i++; continue; }
+        codeOnly += ch; i++;
+      }
+      const lits = [...new Set((codeOnly.match(/(?<![\w.$])\d+(?:\.\d+)?(?![\w])/g) || []))].filter(n => !['0', '1', '2', '3'].includes(n));
+      check('보완3 새 숫자 없음 ② zoomInfo·zoomHtml 코드의 숫자 리터럴 = 0~3 뿐', zsrc.length > 500 && lits.length === 0, lits.join(', '));
+      check('보완3 3D 카드 앞면: 종류색 띠(기술 --ctl-scen · 정책 --ctl-view 토큰) + 종류 아이콘(icons.js) + 쟁점 배지 + 큰 제목 — 텍스처 한 장·재질 하나 그대로(드로우콜 그대로)',
+        /tech: cssVar\('--ctl-scen'/.test(src) && /policy: cssVar\('--ctl-view'/.test(src) && /drawIconTo\(c, KIND\[card\.kind\]\.icon/.test(src) && /if \(def\.issue\) \{/.test(src)
+        && (src.match(/card\.tex = kit\.canvasTex\(\(c, W, H\) => drawCard\(c, W, H, card\), 512, 716\)/g) || []).length === 1
+        && /scale: '<path d=/.test(read('js/icons.js')));
+      check('보완3 사진 자세 card(확대 카드가 떠 있는 탁자) + README 목록', /card: \{ \.\.\.VIEW\.table \}/.test(src) && /if \(name === 'card'\) \{ zoom\.shot = cardById\.renew; zoomSync\(\); \}/.test(src)
+        && /\?stage=council&shot=card/.test(read('README.md')));
+    }
+  }
+
+  // ── 4차 보완 2: 분리배출장 상자·작업대·시점 ─────────────────────────────────────
+  {
+    const rc = code('firstperson/fp-stage-recycle.js');
+    check('보완2 작업대를 화면 쪽으로(BZ 0.65), 개수대 z 는 BZ 를 따른다(숫자 아님)', /const BX = 0, BZ = 0\.65,/.test(rc) && /const SINK = \{ x: 0\.78, z: BZ,/.test(rc));
+    check('보완2 쓰레기 상자 = 개수대 아래 바닥(x = SINK.x, y = DECK), 아래 선반은 개수대 왼쪽까지만', /const BOXP = new THREE\.Vector3\(SINK\.x, DECK \+ BOX\.h \/ 2, BZ \+ 0\.1\)/.test(rc)
+      && /bx\.position\.set\(BOXP\.x, DECK, zc\)/.test(rc) && /s1 = sx0 - 0\.03/.test(rc));
+    check('보완2 품목은 상자에서 앞으로 → 상판 위 높이로 올라온 뒤 ITEM 으로(상판을 뚫지 않음), 그림자 바닥 DECK → BENCH_Y',
+      /const up = out\.clone\(\)\.setY\(BENCH_Y \+ 0\.22\)/.test(rc) && /kit\.arc\(root, up, ITEM,/.test(rc) && /kit\.setShadowSurface\(root, DECK\)/.test(rc));
+    check('보완2 사진 자세 5개 그대로(wide·bench·label·throw·summary), 주소 ?shot= 이 기본 시점에 덮이지 않음(onEnter 에서 shot 먼저 돌아감)',
+      ['wide', 'bench', 'label', 'throw', 'summary'].every(k => new RegExp(`\\b${k}: \\{ pos:`).test(rc))
+      && /if \(info\.shot\) return;[^\n]*\n\s*setView\(VIEW\);/.test(rc) && !/setView\(VIEW\);\s*\n\s*if \(info\.shot\) return;/.test(rc));
   }
 
   console.log(fails ? `\n${fails}개 실패` : '\n전부 통과');

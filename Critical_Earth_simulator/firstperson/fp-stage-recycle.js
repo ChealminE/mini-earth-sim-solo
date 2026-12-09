@@ -7,8 +7,9 @@
 //      드로우콜 +4(정점색으로 합친 틀·수거함 1 + 그림자 1 · 지붕 1 · 간판 1, ≤ 8). 도시 규모가 2000년 수준 이상인 해에만 보이고(카페와 같은 규칙),
 //      들어갈 수 있는 것은 현재(NOW_YEAR)뿐이다(M §0-3). 자리는 큰길·교차로·충전소(z 0.085)·카페 화분과 겹치지 않는다.
 //   ② 무대(build): 미터 축척 약 5 × 3 m. 수거함 9개(왼쪽부터 숫자 1~9 — 몸체·앞판·이름표를 정점색 + 표지 그림 한 장으로 합쳐 수거함마다 메시 1,
-//      경첩 뚜껑 9개는 인스턴싱 1) · 스테인리스 작업대(개수대 + 수도꼭지 물줄기 · 고무 매트 · 가위) · 쓰레기 상자 · 벽 안내판(분리배출 4원칙) · 화분.
-// 흐름(M §3-4): 상자에서 품목이 작업대로 떠오른다(0.5초, 천천히 돈다 — 빈 곳을 끌면 돌려 볼 수 있다) → 준비 단추 6개(정답을 알려 주지 않게 늘 6개 다)
+//      경첩 뚜껑 9개는 인스턴싱 1) · 스테인리스 작업대(개수대 + 수도꼭지 물줄기 · 고무 매트 · 가위) · 쓰레기 상자(개수대 아래 바닥, 입구가 화면 쪽 —
+//      4차 보완 2) · 벽 안내판(분리배출 4원칙) · 화분.
+// 흐름(M §3-4): 상자에서 품목이 나와 작업대로 올라온다(약 1초 — 앞으로 → 위로 → 작업대 위, 천천히 돈다 — 빈 곳을 끌면 돌려 볼 수 있다) → 준비 단추 6개(정답을 알려 주지 않게 늘 6개 다)
 //   → 품목을 끌어 수거함 위에 놓거나(위에 오면 뚜껑이 살짝 열림) 숫자 1~9 · Tab+Enter → 포물선으로 들어간다
 //   → 판정: 맞음 = 뚜껑 닫힘 + 초록 테두리 + ✔ + '맞아요' / 틀림 = 튕겨 나와 작업대로 + 빨간 테두리 + ✕ + 이유 + [다시 넣기] / 준비 빠짐 = 반점(0.5)
 //   → 10개가 끝나면 끝 화면(표 · 정확도 · 88 kg × 정확도 · 크기 막대 · [한 판 더] [나가기]).
@@ -393,10 +394,13 @@ const FPStageRecycle = (() => {
     }
 
     // ── 작업대: 스테인리스 상판 + 개수대 + 수도꼭지 · 고무 매트 · 가위 ──
-    const BX = 0, BZ = 0.2, BW = 2.6, BD = 0.66;
+    // 4차 보완 2: 작업대를 화면 쪽으로 0.45 m 당겼다(BZ 0.2 → 0.65). 작업대 뒤 끝이 수거함에서 멀어져 기본 시점에서
+    //   작업대 너머로 수거함 몸통·이름표가 더 많이 보인다. 개수대·수도꼭지·매트·가위·작업 지점(ITEM·SIDE·SINK_HOLD·FAUCET)·
+    //   물줄기·끌기 범위는 모두 BZ 를 따르므로 같이 움직인다(개수대 z 도 숫자 대신 BZ).
+    const BX = 0, BZ = 0.65, BW = 2.6, BD = 0.66;
     // 작업대 스테인리스는 조금 어둡게 — 밝은 하늘 환경을 그대로 비추면 상판이 하얗게 탔다(Q5)
     const steel = kit.matOf('brushedSteel', { repeat: [4, 4], color: 0xaeb3b8 });
-    const SINK = { x: 0.78, z: 0.2, w: 0.52, d: 0.38, depth: 0.2 };
+    const SINK = { x: 0.78, z: BZ, w: 0.52, d: 0.38, depth: 0.2 };
     {
       const t = 0.035, y = BENCH_Y - t / 2;
       // 상판은 개수대 구멍 둘레 네 조각
@@ -416,7 +420,8 @@ const FPStageRecycle = (() => {
       // 앞 띠 · 다리 4 · 아래 선반
       M(rb(BW, 0.08, 0.03, 0.008), steel, { pos: [BX, BENCH_Y - 0.075, BZ + BD / 2 - 0.015] });
       for (const x of [xl + 0.06, xr - 0.06]) for (const z of [BZ - BD / 2 + 0.06, BZ + BD / 2 - 0.06]) M(rb(0.045, BENCH_Y - 0.06, 0.045, 0.008), steel, { pos: [x, (BENCH_Y - 0.06) / 2 + DECK, z] });
-      M(rb(BW - 0.08, 0.025, BD - 0.1, 0.006), steel, { pos: [BX, 0.22, BZ] });
+      // 아래 선반은 개수대 왼쪽까지만 — 개수대 밑(다리 사이 바닥)은 쓰레기 상자 자리로 비운다(4차 보완 2)
+      { const s0 = xl + 0.04, s1 = sx0 - 0.03; M(rb(s1 - s0, 0.025, BD - 0.1, 0.006), steel, { pos: [(s0 + s1) / 2, 0.22, BZ] }); }
       // 수도꼭지(굽은 관, 크롬) + 손잡이
       M(kit.lathe([[0, 0], [0.03, 0], [0.032, 0.012], [0.02, 0.03], [0.018, 0.06]], 48), kit.mat.chrome, { pos: [SINK.x, BENCH_Y, BZ - BD / 2 + 0.07] });
       M(kit.tube([[SINK.x, BENCH_Y + 0.05, BZ - BD / 2 + 0.07], [SINK.x, BENCH_Y + 0.3, BZ - BD / 2 + 0.07], [SINK.x, BENCH_Y + 0.36, BZ - BD / 2 + 0.14],
@@ -438,24 +443,34 @@ const FPStageRecycle = (() => {
       }
       kit.mesh(kit.lathe([[0, 0], [0.005, 0], [0.005, 0.01], [0, 0.011]], 24, { far: true }), kit.mat.chrome, { parent: sc, pos: [0.01, 0, 0] });
     }
-    // 쓰레기 상자(열린 골판지 상자 + 안에 구겨진 것들)
-    const BOXP = new THREE.Vector3(-1.0, BENCH_Y, BZ + 0.02);
+    // 쓰레기 상자(옆으로 눕혀 열린 쪽이 화면을 보는 골판지 상자 + 안에 구겨진 것들)
+    // 4차 보완 2: 작업대 위 왼쪽 → 개수대 아래 바닥(다리 사이). 작업대 위가 넓어지고, 품목이 '상자에서 앞으로 나와 작업대 위로
+    //   올라오는' 길이 눈에 보인다. BOXP = 상자 입구 한가운데(품목이 나오는 자리), 상자 몸은 그 뒤(−z)로 BOX.d.
+    const BOX = { w: 0.44, h: 0.32, d: 0.3, t: 0.008 };
+    const BOXP = new THREE.Vector3(SINK.x, DECK + BOX.h / 2, BZ + 0.1);
     {
       const card = kit.matOf('cardboard', { noise: { color: '#b48a5c', flutes: 40 } });
-      const bw = 0.44, bh = 0.26, bd = 0.36, t = 0.008;
-      M(rb(bw, t, bd, 0.003), card, { pos: [BOXP.x, BENCH_Y + t / 2, BOXP.z] });
-      for (const s of [-1, 1]) {
-        M(rb(t, bh, bd, 0.003), card, { pos: [BOXP.x + s * (bw / 2 - t / 2), BENCH_Y + bh / 2, BOXP.z] });
-        M(rb(bw, bh, t, 0.003), card, { pos: [BOXP.x, BENCH_Y + bh / 2, BOXP.z + s * (bd / 2 - t / 2)] });
-        // 바깥으로 젖힌 날개
-        M(rb(bw, t, 0.16, 0.003), card, { pos: [BOXP.x, BENCH_Y + bh + 0.05, BOXP.z + s * (bd / 2 + 0.055)], rot: [s * 1.0, 0, 0] });
-      }
-      const fill = [[0xd9d4c8, -0.1, -0.06], [0x6f9fc2, 0.08, 0.05], [0xe0b04a, -0.04, 0.09], [0xf2f2ee, 0.12, -0.08]];
+      const { w: bw, h: bh, d: bd, t } = BOX, zc = BOXP.z - bd / 2;
+      const bx = new THREE.Group(); bx.position.set(BOXP.x, DECK, zc); S.add(bx);
+      const B = (geo, o) => kit.mesh(geo, card, { parent: bx, ...o });
+      B(rb(bw, t, bd, 0.003), { pos: [0, t / 2, 0] });                                   // 바닥
+      B(rb(bw, t, bd, 0.003), { pos: [0, bh - t / 2, 0] });                              // 위
+      for (const s of [-1, 1]) B(rb(t, bh, bd, 0.003), { pos: [s * (bw / 2 - t / 2), bh / 2, 0] });   // 양옆
+      B(rb(bw, bh, t, 0.003), { pos: [0, bh / 2, -bd / 2 + t / 2] });                    // 뒤
+      // 입구 날개: 위 날개는 앞으로 들려 있고(0.6 rad), 아래 날개는 바닥에 펴져 있고, 양옆 날개는 바깥으로 벌어져 있다
+      const L = 0.15, a = 0.6;
+      B(rb(bw, t, L, 0.003), { pos: [0, bh + (L / 2) * Math.sin(a), bd / 2 + (L / 2) * Math.cos(a)], rot: [-a, 0, 0] });
+      B(rb(bw, t, L, 0.003), { pos: [0, t / 2, bd / 2 + L / 2] });
+      const Ls = 0.13, b = 0.7;
+      for (const s of [-1, 1]) B(rb(t, bh - 0.02, Ls, 0.003), { pos: [s * (bw / 2 + (Ls / 2) * Math.sin(b)), bh / 2, bd / 2 + (Ls / 2) * Math.cos(b)], rot: [0, s * b, 0] });
+      // 안에 쌓인 것들(입구 쪽에 보이게)
+      const fill = [[0xd9d4c8, -0.1, -0.02], [0x6f9fc2, 0.08, 0.04], [0xe0b04a, -0.04, 0.08], [0xf2f2ee, 0.12, -0.05]];
       fill.forEach(([col, x, z], k) => {
         const g = pillowGeo(0.15, 0.12, 0.03, 0.6, 30 + k);
         g.rotateX(-Math.PI / 2 + 0.3 * (k % 2 ? 1 : -1)); g.rotateY(k * 1.3);
-        M(g, kit.matOf('plasticMatte', { color: col, roughness: 0.5 }), { pos: [BOXP.x + x, BENCH_Y + bh - 0.06, BOXP.z + z], cast: false });
+        kit.mesh(g, kit.matOf('plasticMatte', { color: col, roughness: 0.5 }), { parent: bx, pos: [x, 0.05 + (k % 2) * 0.035, z], cast: false });
       });
+      kit.groundShadow(bx, [bw + 0.1, bd + 0.12], { y: DECK, opacity: 0.4 });
     }
     // 화분(오른쪽 앞)
     {
@@ -949,16 +964,34 @@ const FPStageRecycle = (() => {
       root.visible = true;
       st.phase = 'rise';
       syncPanel();
-      const from = entry.from === 'box' ? BOXP.clone().setY(BENCH_Y + 0.08) : root.position.clone();
-      kit.setShadowSurface(root, BENCH_Y);
       if (instant || ctx.shotMode) {
         root.position.copy(ITEM);
+        kit.setShadowSurface(root, BENCH_Y);
         st.phase = 'item'; syncPanel();
         return;
       }
-      root.position.copy(from);
-      kit.arc(root, from, ITEM, 0.25, 500);   // 0.5초, 천천히 돌며(update 의 spin)
-      later(0.52, () => { st.phase = 'item'; syncPanel(); if (!ctx.shotMode && document.activeElement && ui.contains(document.activeElement) && document.activeElement.disabled) document.activeElement.blur(); });
+      const ready = t => later(t, () => { st.phase = 'item'; syncPanel(); if (!ctx.shotMode && document.activeElement && ui.contains(document.activeElement) && document.activeElement.disabled) document.activeElement.blur(); });
+      if (entry.from !== 'box') {
+        kit.setShadowSurface(root, BENCH_Y);
+        kit.arc(root, root.position.clone(), ITEM, 0.25, 500);
+        ready(0.52);
+        return;
+      }
+      // 4차 보완 2: 상자(개수대 아래 바닥)에서 ① 앞으로 미끄러져 나와 작업대 앞에 서고(0.25초) ② 그 자리에서 상판 위 높이로
+      //   올라온 뒤(0.28초) ③ 작업대 위 ITEM 으로 낮은 포물선(0.42초). 처음엔 바닥에서 ITEM 까지 포물선 하나로 했는데, 상판 앞 모서리를
+      //   지날 때 품목 바닥이 상판보다 2 cm 낮았다(헤드리스 실측 — 포물선은 시작이 낮고 가까우면 모서리를 스친다). ②에서 먼저
+      //   상판 + 0.22 m 로 올리면 ③은 그보다 낮아지지 않는다(끝 높이 ITEM 0.932 + 4h·s(1−s) ≥ 0). 품목 깊이(반 ≤ 0.12 m)만큼
+      //   앞(OUT z = 앞 모서리 + 0.2)에서 올라가므로 뒤쪽 끝도 모서리에 닿지 않는다.
+      //   그림자는 바닥(DECK)에 있다가 품목 가운데가 앞 모서리를 넘어설 때(③의 0.4쯤) 상판 높이로 옮긴다
+      const out = new THREE.Vector3(BOXP.x, DECK + 0.02, BZ + BD / 2 + 0.2);
+      const up = out.clone().setY(BENCH_Y + 0.22);
+      root.position.set(BOXP.x, DECK + 0.03, BOXP.z - BOX.d * 0.35);
+      kit.setShadowSurface(root, DECK);
+      kit.tween(root, { position: out.toArray() }, 250, 'easeOutCubic');
+      later(0.26, () => kit.tween(root, { position: up.toArray() }, 280, 'easeOutCubic'));
+      later(0.55, () => kit.arc(root, up, ITEM, 0.1, 420));   // 천천히 돌며(update 의 spin)
+      later(0.72, () => kit.setShadowSurface(root, BENCH_Y));
+      ready(0.99);
     }
 
     // ── 준비 ──
@@ -1223,14 +1256,20 @@ const FPStageRecycle = (() => {
     }
 
     // ── 사진 자세 ──
-    const VIEW = { pos: [0, 1.95, 2.75], target: [0, 0.82, -0.5], fov: 54 };
+    // 4차 보완 2: 작업대를 0.45 m 당긴 뒤 시점을 다시 잡았다. 기준 = 수거함 9개 이름표 면을 고르게 찍은 점이 작업대·품목에
+    //   가리지 않고(광선 검사) 왼쪽 위 준비 패널(1280×720 에서 16~376 × 72~382 px) 밑에 들지 않는 비율(헤드리스 실측).
+    //   기본 시점: 예전 40 %(①② 가 패널 밑, 나머지는 작업대에 반쯤 가림) → 100 % — 조금 높고 멀리서(z 3.25) 이름표 줄이
+    //   패널 바로 아래(y ≈ 415 px)에 오게 내려다본다. 작업대 위 품목(611, 456 px)·개수대·바닥 상자도 화면 안.
+    const VIEW = { pos: [0, 2.05, 3.25], target: [0, 0.95, -1.2], fov: 57 };
     const shots = {
-      wide: { pos: [0.7, 1.8, 4.9], target: [0, 1.15, -0.7], fov: 56 },
+      // wide: 예전 53 % → 86 % (카메라를 0.7 m 올려 작업대 너머를 본다)
+      wide: { pos: [0.7, 2.5, 4.9], target: [0, 0.95, -0.9], fov: 54 },
       // bench·label: 왼쪽 위 준비 패널이 수거함 ①~③ 이름표를 가렸다(2026-11-21 사람 결정 '카메라 자세 조정').
       // bench 는 오른쪽 위에서 왼쪽 안쪽을 비스듬히 내려다봐 ①~⑥이 패널 오른쪽에 오게, label 은 병을 화면 오른쪽으로 옮겨 ④가 패널 밖에 오게
-      bench: { pos: [0.7, 2.4, 1.25], target: [-1.2, 0.8, -0.6], fov: 54 },
-      label: { pos: [-0.24, 1.16, 0.72], target: [-0.26, 1.0, 0.17], fov: 38, t: 0.35, freeze: true },
-      throw: { pos: [-0.55, 2.1, 1.25], target: [-1.85, 1.05, -1.0], fov: 52, t: 0.3, freeze: true },
+      // 4차 보완 2: 작업대가 앞으로 온 만큼 조금 뒤·위에서 — bench 는 ①~⑦ 이름표가 다 보이고(예전 ①~⑤ + ⑥ 반), label 은 같은 손 근처 근접(z +0.45)
+      bench: { pos: [0.8, 2.5, 1.9], target: [-1.1, 0.8, -0.3], fov: 56 },
+      label: { pos: [-0.24, 1.16, 1.17], target: [-0.26, 1.0, 0.62], fov: 38, t: 0.35, freeze: true },
+      throw: { pos: [-0.45, 2.2, 1.75], target: [-1.8, 1.0, -0.9], fov: 54, t: 0.3, freeze: true },
       summary: { pos: VIEW.pos, target: VIEW.target, fov: VIEW.fov },
     };
     function setView(v) { camera.position.set(...v.pos); camera.lookAt(...v.target); camera.fov = v.fov; camera.updateProjectionMatrix(); }
@@ -1262,13 +1301,16 @@ const FPStageRecycle = (() => {
       scene, camera, shots, enterShot: null,
       onShot,
       state: () => ({ phase: st.phase, idx: st.idx, round: st.round.slice(), cur: st.cur && st.cur.id, done: st.done.slice(), rows: st.rows.length, region: st.region,
-        accuracy: RI.accuracy(st.rows), spawnQ: st.spawnQ.map(s => s.id) }),   // 검사·콘솔 확인용(읽기만)
+        accuracy: RI.accuracy(st.rows), spawnQ: st.spawnQ.map(s => s.id),
+        curPos: st.cur ? st.cur.obj.root.position.toArray() : null }),   // 검사·콘솔 확인용(읽기만). curPos = 지금 품목 자리(4차 보완 2 — 개수대에서 비우는지·상자에서 나오는 길 확인)
       get lastResult() { return lastResult; },
       onRound: fn => { listeners.push(fn); },
       onEnter(info) {
         ui.hidden = false;
-        setView(VIEW);
+        // 사진 자세는 FPStage 가 onEnter 앞에서 카메라를 이미 맞췄다(setShot) — 여기서 VIEW 로 덮으면 주소 ?shot= 이 모두 기본 시점이 됐다
+        //   (4차 보완 2에서 찾음. 카페·회의실과 같은 순서로)
         if (info.shot) return;   // 사진 자세는 onShot 이 장면을 맞춘다
+        setView(VIEW);
         newRound();
         nextItem();
         if (info.first) note('상자에서 나온 품목을 준비하고 맞는 수거함에 넣어 보세요', 3200);
