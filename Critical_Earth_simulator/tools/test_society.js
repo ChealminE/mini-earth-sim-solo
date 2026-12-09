@@ -336,13 +336,8 @@ check('선택지 5개: 현재 정책 · 파리협약 2 °C · 1.5 °C 탄소중�
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!['id', 'src', 'lever', 'part', 'issue', 'unit', 'subSrc', 'related'].includes(k)) walk(x, `${where}.${k}`);
   };
   walk({ TECH: SC.TECH_CARDS, POLICY: SC.POLICY_CARDS, NOTES: SC.NOTES, UNLOCK: SC.UNLOCK_NOTE, issues: SC.issues, GUIDE: SC.GUIDE, CHOICES: SC.CHOICES }, 'SC');
-  const BANNED = [
-    [/완벽한/, '한쪽만 좋게("완벽한 해결책")'], [/반드시/, '단정("반드시")'], [/무조건/, '단정("무조건")'],
-    [/최고의|가장 좋은|유일한 (해결|방법)/, '한쪽만 좋게'], [/위험하다/, '"위험하다" 단독'],
-    [/포집하면.{0,15}배출|배출해도\s*(된|돼|괜찮)/, '"포집하면 배출해도 된다"류'],
-    [/소용없|의미 없/, 'F5 무력감'], [/지구를 구|해결된다|해결돼요|해결됩니다/, 'F5 과장'],
-    [/CO₂를\s*(올리|내리)면/, 'CO₂를 조작 대상으로(3차 결정 9)'],
-  ];
+  // 4차 보완 3: 규칙은 tools/banned_phrases.js 한 곳 — 회의실 확대 카드 글(test_fp_stage)도 같은 규칙으로 본다
+  const BANNED = require('./banned_phrases.js');
   const hits = [];
   for (const [where, t] of texts) for (const [re, why] of BANNED) if (re.test(t)) hits.push(`${where}: ${why} — "${t}"`);
   check(`문구 점검: 금지 표현 0건 (${texts.length}개 문장 검사)`, hits.length === 0, hits.slice(0, 3).join(' / '));

@@ -24,7 +24,9 @@
 // 숫자: 전부 SocietyCore(카드 → 레버) + FPModel.runFor(FPModel.emissionsFor('custom')) — 이 파일은 숫자를 만들지 않는다.
 //   디오라마의 설비 수는 세계 속 기후테크(T3)와 같은 함수 FPModel.society → FPModel.techState(2050년, 등록부 fp_tech_visual — 연출).
 //   나무는 디오라마 기본 14그루 × (1 + treePlus), 굴뚝 연기는 EarthVisual.stackLevel(2050년 화석 배출).
-// 사진 자세(T §3-4): wide · table(카드 없음) · table_max(모든 카드 최대) · screen(그래프 화면) · issue(쟁점 판 펼침).
+// 확대 카드(4차 보완 3): 카드에 마우스를 올리거나 Tab 초점을 주면 화면 아래 가운데에 큰 HTML 카드(종류 띠·이름·한 줄 설명·단계 셋·
+//   지금/누르면·잠김과 열쇠·여는 카드·쟁점 찬성/우려 한 줄씩·ⓘ) — 누른 뒤 1.5초 유지. 내용은 zoomInfo/zoomHtml(순수, SocietyCore 값만).
+// 사진 자세(T §3-4): wide · table(카드 없음) · table_max(모든 카드 최대) · screen(그래프 화면) · issue(쟁점 판 펼침) · card(확대 카드, 4차 보완 3).
 //   /firstperson/?stage=council&shot=table — 사진 자세는 저장하지 않는다.
 // 품질(M §6): BoxGeometry 0(kit.roundedBox), 가까운 회전체 seg ≥ 48, 재질 구별(나무·금속·도자기·종이·플라스틱·천), 접지(그림자 맵 +
 //   양탄자에 그린 접지 그림자 + groundShadow), 점광 ≤ 3, 투명 재질 0(물 주전자·컵은 도자기 — 함정 15), 효과음 없음(D12), 외부 파일 0(D11).
@@ -99,6 +101,76 @@ const FPStageCouncil = (() => {
   }
   // 잠긴 카드를 여는 정책 카드 이름
   const keyNames = id => SCx().POLICY_CARDS.filter(p => p.opens.includes(id)).map(p => p.label.replace(/\(.*\)/, '').trim());
+
+  // ── 4차 보완 3: 확대 카드 (순수 — DOM·THREE 없음, tools/test_fp_stage.js 가 13장을 모두 그려 본다) ──────────
+  // 왜: 탁자 위 카드는 화면에서 손톱만 해(1280×720 에서 약 45 × 60 px) 이름·단계·잠김을 읽을 수 없었다(4차 이후 피드백).
+  //   마우스를 올리거나 Tab 초점을 주면 화면 아래 가운데에 큰 HTML 카드로 보인다(화면 쪽 처리는 build 안 zoomSync).
+  // 숫자를 만들지 않는다: 단계 값·지금 값 = SocietyCore 의 levels·EarthSystem.LEVER_NOW 를 fmtValue 로(탁자 카드 앞면과 같은 글),
+  //   열쇠 = POLICY_CARDS.opens·UNLOCK_NOTE, 쟁점 = SocietyCore.issues 의 찬성·우려 첫 줄(한 줄씩 — 같은 분량),
+  //   '누르면' = nextPress(탁자와 같은 규칙). 금지 표현 점검은 tools/banned_phrases.js(test_society 와 같은 규칙).
+  // 종류: 기술 · 정책(열쇠를 여는 카드는 '정책 카드 · 열쇠') · 쟁점(쟁점이 달린 카드 — 원자력·포집 둘·태양광과 풍력·탄소 가격제).
+  //   아이콘은 js/icons.js(blocks·accord·scale), 색은 CSS 토큰(--ctl-scen·--ctl-view·--warn)이 맡는다.
+  const KIND = Object.freeze({ tech: { word: '기술 카드', icon: 'blocks' }, policy: { word: '정책 카드', icon: 'accord' }, issue: { word: '쟁점', icon: 'scale' } });
+  // card = 탁자 카드 상태 { kind, def, placed, shown, max, blocked } (build 의 cards 와 같은 모양)
+  function zoomInfo(card) {
+    const SC = SCx(), t = card.def, tech = card.kind === 'tech';
+    const is = t.issue ? SC.issues[t.issue] : null;
+    const z = { id: t.id, kind: card.kind, label: t.label, src: t.src, placed: !!card.placed,
+      kindWord: tech ? KIND.tech.word : (t.opens.length ? `${KIND.policy.word} · 열쇠` : KIND.policy.word),
+      issue: is ? { title: is.title, pro: is.pro[0], con: is.con[0], src: is.src } : null, levels: null, opens: null, lock: null };
+    if (tech) {
+      // 안 놓은 카드 = 지금 값(탁자 앞면 drawCard 와 같다 — 포집은 CCUS·DAC 둘 다 지금 0)
+      const now = t.lever === 'ccs' ? 0 : EarthSystem.LEVER_NOW[t.lever];
+      const L = card.placed ? levelOf(t, card.shown) : 0;
+      z.desc = `${LEVER_WORD[t.lever]} · 2050년 목표 (지금 ${fmtValue(t, now)})`;
+      z.levels = t.levels.map((v, i) => ({ n: i + 1, text: fmtValue(t, v), on: i + 1 === L, locked: i + 1 > card.max }));
+      z.now = card.placed ? `${L}단계 · ${fmtValue(t, card.shown)}` : '탁자에 안 놓음';
+      const n = nextPress(t, card.placed, card.placed ? card.shown : null, card.max, card.blocked);
+      z.next = n.action === 'remove' ? '카드를 빼요'
+        : n.action === 'locked' ? '3단계가 잠겨 있어 카드가 흔들려요 — 그다음에 누르면 빼요'
+          : `${card.placed ? '' : '모형 옆 칸에 놓고 '}${n.level}단계 · ${fmtValue(t, t.levels[n.level - 1])}`;
+      if (card.max < t.levels.length) z.lock = { keys: keyNames(t.id), note: SC.UNLOCK_NOTE, src: SC.UNLOCK_SRC };
+    } else {
+      z.desc = t.opens.length ? '열쇠 카드예요 — 놓으면 아래 기술 카드의 3단계(최대)가 열려요.' : policyText(t);
+      z.opens = t.opens.map(id => techOf(id).label);
+      z.now = card.placed ? '정책 칸에 놓았어요' : '탁자에 안 놓음';
+      z.next = card.placed ? '카드를 빼요' : '정책 칸에 놓아요';
+    }
+    return z;
+  }
+  // 확대 카드 HTML. srcFn = ⓘ 단추(js/source-tip.js srcButton — 기존 등록부 키). node 검사에서는 넘기지 않아도 된다
+  function zoomHtml(z, srcFn) {
+    const S = typeof srcFn === 'function' ? srcFn : (k => (typeof srcButton === 'function' ? srcButton(k) : ''));
+    const k = KIND[z.kind];
+    const tags = (z.issue ? `<span class="cz-tag is-issue"><span data-icon="${KIND.issue.icon}"></span>${KIND.issue.word}</span>` : '')
+      + (z.lock ? '<span class="cz-tag is-lock">🔒 3단계 잠김</span>' : '');
+    const levels = z.levels ? `<ol class="cz-levels">${z.levels.map(l => `<li class="${l.on ? 'is-on' : ''}${l.locked ? ' is-locked' : ''}"><b>${l.locked ? '🔒 ' : ''}${l.n}단계</b> ${esc(l.text)}</li>`).join('')}</ol>` : '';
+    const opens = z.opens && z.opens.length ? `<p class="cz-opens"><b>여는 카드</b> ${z.opens.map(o => `<span class="cz-chip">${esc(o)}</span>`).join(' ')}</p>` : '';
+    const lock = z.lock ? `<p class="cz-lock">🔒 3단계(최대)는 <b>${esc(z.lock.keys.join(' 또는 '))}</b> 카드가 열어요. ${esc(z.lock.note)}${S(z.lock.src)}</p>` : '';
+    const issue = z.issue ? `<div class="cz-issue"><p class="cz-issue-t"><span data-icon="${KIND.issue.icon}"></span><b>쟁점</b> ${esc(z.issue.title)}${S(z.issue.src)}</p>`
+      + `<p><b>찬성</b> ${esc(z.issue.pro)}</p><p><b>우려</b> ${esc(z.issue.con)}</p></div>` : '';
+    // 칸: ① 카드(이름·설명·단계·지금/누르면) ② 잠김·여는 카드 ③ 쟁점 — 있는 칸만. 화면 아래 낮은 띠에 들어가게 옆으로 늘어놓는다
+    return `<div class="cz-band"><span data-icon="${k.icon}"></span><b>${esc(z.kindWord)}</b>${tags}</div>`
+      + `<div class="cz-body"><div class="cz-col cz-main"><h3 class="cz-name">${esc(z.label)}${S(z.src)}</h3><p class="cz-desc">${esc(z.desc)}</p>${levels}`
+      + `<p class="cz-now"><b>지금</b> ${esc(z.now)}</p><p class="cz-next"><b>누르면</b> ${esc(z.next)}</p></div>`
+      + `${lock || opens ? `<div class="cz-col">${lock}${opens}</div>` : ''}${issue ? `<div class="cz-col">${issue}</div>` : ''}</div>`;
+  }
+  // 캔버스에 js/icons.js 아이콘 그리기(카드 앞면 띠) — 같은 그림을 HTML·3D 에 쓰려고 SVG 문자열의 path·rect·circle 을 Path2D 로 옮긴다
+  function drawIconTo(c, name, x, y, size, color) {
+    const svg = typeof Icons !== 'undefined' ? Icons.svg(name) : '';
+    if (!svg || typeof Path2D === 'undefined') return;
+    const num = (s, a) => Number((new RegExp(`\\b${a}="([-\\d.]+)"`).exec(s) || [])[1] || 0);
+    c.save(); c.translate(x - size / 2, y - size / 2); c.scale(size / 24, size / 24);
+    c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const m of svg.matchAll(/<(path|rect|circle)\b([^>]*)\/>/g)) {
+      const a = m[2], p = new Path2D();
+      if (m[1] === 'path') p.addPath(new Path2D((/\bd="([^"]+)"/.exec(a) || [])[1] || ''));
+      else if (m[1] === 'rect') p.rect(num(a, 'x'), num(a, 'y'), num(a, 'width'), num(a, 'height'));
+      else p.arc(num(a, 'cx'), num(a, 'cy'), num(a, 'r'), 0, Math.PI * 2);
+      if (/fill="currentColor"/.test(a)) c.fill(p); else c.stroke(p);
+    }
+    c.restore();
+  }
 
   // ── 캔버스 도우미 ──────────────────────────────────────────────────────────
   const fontOf = (name, fallback) => {
@@ -752,26 +824,38 @@ const FPStageCouncil = (() => {
       M(FPStageKit.mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: felt, roughness: 0.95 }), { cast: false });
     }
     // 카드 앞면 그리기(상태가 바뀐 카드만 다시)
+    // 4차 보완 3: 탁자 위(1280×720 에서 약 45 × 60 px)에서도 종류가 갈리게 — 위 띠를 종류색(기술 = --ctl-scen · 정책 = --ctl-view,
+    //   확대 카드와 같은 토큰을 읽는다)으로 두껍게(150 px) + 종류 아이콘(js/icons.js) + 큰 글 '기술'/'정책', 쟁점이 달린 카드는
+    //   띠 오른쪽에 저울 배지(--warn), 제목은 괄호를 뺀 이름을 크게. 카드마다 다른 색(CARD_COL)은 그림·단계 점에 남긴다.
+    //   텍스처 한 장 · 재질 하나 그대로라 드로우콜은 늘지 않는다.
+    const KIND_COL = { tech: cssVar('--ctl-scen', '#175e31'), policy: cssVar('--ctl-view', '#6a2ea6'), issue: cssVar('--warn', '#8a3d00'),
+      issueBg: cssVar('--warn-bg', '#fdf0d8'), onFill: cssVar('--on-fill', '#ffffff') };
     function drawCard(c, W, H, card) {
-      const tech = card.kind === 'tech', def = card.def, col = CARD_COL[tech ? def.id : 'policy'];
+      const tech = card.kind === 'tech', def = card.def, col = CARD_COL[tech ? def.id : 'policy'], kc = tech ? KIND_COL.tech : KIND_COL.policy;
       c.clearRect(0, 0, W, H);
       c.fillStyle = '#f4efe3'; c.fillRect(0, 0, W, H);
-      c.fillStyle = col; rrect(c, 18, 18, W - 36, 96, 14); c.fill();
-      c.fillStyle = '#ffffff'; c.font = `700 36px ${bodyFont}`; c.textAlign = 'left'; c.textBaseline = 'middle';
-      c.fillText(tech ? '기술 카드' : (def.opens.length ? '정책 카드 · 열쇠' : '정책 카드'), 40, 67);
-      c.fillStyle = '#20252a'; c.font = `700 46px ${titleFont}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-      const lines = wrapText(c, def.label, W - 70).slice(0, 3);
-      drawLines(c, lines, W / 2, 178, 54);
-      picto(c, tech ? def.id : def.id, W / 2, 400, 1.35, col);
+      c.fillStyle = kc; rrect(c, 14, 14, W - 28, 150, 16); c.fill();
+      drawIconTo(c, KIND[card.kind].icon, 78, 89, 84, KIND_COL.onFill);
+      c.fillStyle = KIND_COL.onFill; c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.font = `800 66px ${bodyFont}`; c.fillText(tech ? '기술' : '정책', 136, def.opens && def.opens.length ? 72 : 90);
+      if (def.opens && def.opens.length) { c.font = `700 34px ${bodyFont}`; c.fillText('열쇠 카드', 138, 130); }
+      if (def.issue) {
+        c.fillStyle = KIND_COL.issueBg; rrect(c, W - 138, 34, 108, 110, 18); c.fill();
+        drawIconTo(c, KIND.issue.icon, W - 84, 89, 80, KIND_COL.issue);
+      }
+      c.fillStyle = '#20252a'; c.font = `800 60px ${titleFont}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      const lines = wrapText(c, def.label.replace(/\(.*\)/, '').trim(), W - 60).slice(0, 3);
+      drawLines(c, lines, W / 2, 238, 66);
+      picto(c, def.id, W / 2, 468, 0.95, col);
       c.textAlign = 'center';
       if (tech) {
         // 안 놓은 카드 = 지금 값(LEVER_NOW). 포집은 CCUS·DAC 둘 다 지금 0
         const v = card.placed ? card.shown : (def.lever === 'ccs' ? 0 : EarthSystem.LEVER_NOW[def.lever]);
         c.fillStyle = '#3d434b'; c.font = `600 34px ${bodyFont}`;
-        c.fillText(card.placed ? `2050년 목표 ${fmtValue(def, v)}` : `지금 ${fmtValue(def, v)}`, W / 2, 560);
+        c.fillText(card.placed ? `2050년 목표 ${fmtValue(def, v)}` : `지금 ${fmtValue(def, v)}`, W / 2, 592);
         const L = card.placed ? levelOf(def, v) : 0, max = card.max;
         for (let k = 0; k < 3; k++) {
-          const x = W / 2 + (k - 1) * 74, y = 630;
+          const x = W / 2 + (k - 1) * 74, y = 652;
           if (k === 2 && max < 3) {   // 잠긴 3단계: 자물쇠
             c.strokeStyle = '#8a3d00'; c.lineWidth = 6; c.beginPath(); c.arc(x, y - 12, 13, Math.PI, 0); c.stroke();
             c.fillStyle = '#8a3d00'; rrect(c, x - 20, y - 12, 40, 32, 6); c.fill();
@@ -783,10 +867,11 @@ const FPStageCouncil = (() => {
       } else {
         c.fillStyle = '#3d434b'; c.font = `600 30px ${bodyFont}`;
         const t = def.opens.length ? `여는 카드: ${def.opens.map(id => techOf(id).label.replace(/\(.*\)/, '')).join(' · ')}` : (card.placed ? '놓았어요' : '설명 카드');
-        drawLines(c, wrapText(c, t, W - 70).slice(0, 3), W / 2, 560, 38);
-        if (card.placed) { c.fillStyle = col; c.beginPath(); c.arc(W / 2, 672, 16, 0, Math.PI * 2); c.fill(); }
+        drawLines(c, wrapText(c, t, W - 70).slice(0, 2), W / 2, 590, 38);
+        if (card.placed) { c.fillStyle = col; c.beginPath(); c.arc(W / 2, 678, 16, 0, Math.PI * 2); c.fill(); }
       }
-      c.strokeStyle = col; c.lineWidth = 6; rrect(c, 8, 8, W - 16, H - 16, 22); c.stroke();
+      // 테두리도 종류색(작게 보여도 카드 윤곽으로 종류가 갈린다)
+      c.strokeStyle = kc; c.lineWidth = 8; rrect(c, 8, 8, W - 16, H - 16, 22); c.stroke();
     }
     const cards = [];
     [...TECH.map(def => ({ kind: 'tech', def })), ...POL.map(def => ({ kind: 'policy', def }))].forEach((card, i) => {
@@ -1006,6 +1091,7 @@ const FPStageCouncil = (() => {
     ui.className = 'council-ui';
     ui.innerHTML = `
       <p class="cs-hint" hidden></p>
+      <section class="cs-zoom" role="tooltip" aria-label="카드 크게 보기" hidden></section>
       <aside class="cs-panel" aria-labelledby="csTitle">
         <h2 id="csTitle">2050년 우리 사회 설계</h2>
         <div class="cs-views" role="group" aria-label="보기">
@@ -1032,6 +1118,36 @@ const FPStageCouncil = (() => {
     const $ = s => ui.querySelector(s);
     const hintEl = $('.cs-hint'), resEl = $('.cs-result'), notesEl = $('.cs-notes'), listEl = $('.cs-cards'), issueEl = $('.cs-issue');
     const hint = t => { hintEl.textContent = t || ''; hintEl.hidden = !t; };
+    // ── 4차 보완 3: 확대 카드(화면 아래 가운데) — 무엇을 보일지 고르기 ──
+    // 보일 카드 = 사진 자세 > 마우스를 올린 카드(떠난 뒤 0.3초 여유) > 누른 카드(1.5초) > 확대 카드 위의 마우스 > Tab 초점.
+    //   여유 0.3초·확대 카드 위 유지는 확대 카드 안의 ⓘ 를 누르러 마우스를 옮기는 동안 닫히지 않게 하려는 것.
+    //   Tab 초점은 FPStage 가 hover 를 부르지 않으므로 update 에서 FPStage.focused(읽기 전용)를 본다.
+    //   움직임 줄이기면 페이드 없이(CSS 도 같은 규칙).
+    const zoomEl = $('.cs-zoom');
+    const ZOOM_HOLD = 1.5, ZOOM_GRACE = 0.3;
+    const zoom = { hover: null, leaveT: 0, hold: null, holdT: 0, over: false, focus: null, shot: null, shown: null, html: '' };
+    function zoomSync() {
+      const card = zoom.shot || zoom.hover || (zoom.holdT > 0 ? zoom.hold : null) || (zoom.over ? zoom.shown : null) || zoom.focus || null;
+      if (!card) {
+        if (zoom.shown) { zoomEl.hidden = true; zoomEl.classList.remove('is-on'); zoom.shown = null; zoom.html = ''; zoom.over = false; }
+        return;
+      }
+      const html = zoomHtml(zoomInfo(card));
+      if (html !== zoom.html || card !== zoom.shown) {
+        zoomEl.innerHTML = html; zoom.html = html; zoomEl.dataset.kind = card.kind;
+        if (typeof Icons !== 'undefined' && Icons.fill) Icons.fill(zoomEl);
+      }
+      if (!zoom.shown) {
+        zoomEl.hidden = false;
+        const instant = ctx.reducedMotion || ctx.shotMode;
+        zoomEl.classList.toggle('no-fade', !!instant);
+        if (instant) zoomEl.classList.add('is-on'); else requestAnimationFrame(() => { if (zoom.shown) zoomEl.classList.add('is-on'); });
+      }
+      zoom.shown = card;
+    }
+    function zoomReset() { Object.assign(zoom, { hover: null, leaveT: 0, hold: null, holdT: 0, over: false, focus: null, shot: null }); zoomSync(); }
+    zoomEl.addEventListener('pointerenter', () => { zoom.over = true; });
+    zoomEl.addEventListener('pointerleave', () => { zoom.over = false; zoomSync(); });
     let hintTimer = 0;
     const flash = (t, ms = 2600) => { hint(t); clearTimeout(hintTimer); hintTimer = setTimeout(() => { hint(''); hintTimer = 0; }, ms); };
     function syncViewBtns() {
@@ -1150,6 +1266,7 @@ const FPStageCouncil = (() => {
       if (!opts.keepList) renderList();
       else listEl.querySelectorAll('[data-slider]').forEach(r => { const c = cardById[r.dataset.slider]; if (c && c.shown != null && document.activeElement !== r) r.value = c.shown; });
       if (!state.applying && !ctx.shotMode) saveDraft();
+      zoomSync();   // 4차 보완 3: 떠 있는 확대 카드도 새 단계·잠김·'누르면'으로
     }
     function renderResult() {
       const T = SUM.T2100;
@@ -1251,10 +1368,13 @@ const FPStageCouncil = (() => {
       table_max: { ...VIEW.table },
       screen: { ...VIEW.screen },
       issue: { ...VIEW.issue, t: 1.2, freeze: true },
+      // 4차 보완 3: 확대 카드가 떠 있는 탁자 — 태양광·풍력 2단계(전력망 카드 없음 → 3단계 잠김 + 쟁점 '어디에 지을까')로
+      //   확대 카드의 칸이 가장 많이 차는 경우(단계 셋·잠김·열쇠 설명·쟁점 찬성/우려)를 본다
+      card: { ...VIEW.table },
     };
     function onShot(name) {
       cam = null;
-      curView = VIEW[name === 'table_max' ? 'table' : name] || VIEW.table;
+      curView = VIEW[name === 'table_max' || name === 'card' ? 'table' : name] || VIEW.table;
       syncViewBtns();
       state.applying = true;
       const set = name === 'table' ? {} : name === 'table_max' ? MAX : name === 'issue' ? { ...MID, nuclear: SC.TECH_CARDS.find(t => t.id === 'nuclear').levels[2] }
@@ -1264,6 +1384,8 @@ const FPStageCouncil = (() => {
       if (name === 'issue') openIssue('nuclear', true); else { state.issue = null; closeIssue(true); }
       hint('');
       state.applying = false;
+      zoomReset();
+      if (name === 'card') { zoom.shot = cardById.renew; zoomSync(); }
     }
 
     kit.bake(S);
@@ -1281,13 +1403,22 @@ const FPStageCouncil = (() => {
         flash(state.visited ? '' : '2050년 우리 사회를 설계해 보세요. 카드를 모형 옆 칸에 놓으면 미래가 바뀌어요.', 5200);
         state.visited = true;
       },
-      onExit() { ui.hidden = true; hint(''); for (const c of cards) kit.stop(c.mesh); },
+      onExit() { ui.hidden = true; hint(''); zoomReset(); for (const c of cards) kit.stop(c.mesh); },
       update(dt, clock) {
         updateCam(dt);
+        // 4차 보완 3: 확대 카드 — 누른 뒤 1.5초 · 마우스가 떠난 뒤 0.3초가 지나면 다시 고르고, Tab 초점이 바뀌면 따라간다
+        if (zoom.holdT > 0) { zoom.holdT -= dt; if (zoom.holdT <= 0) zoomSync(); }
+        if (zoom.leaveT > 0) { zoom.leaveT -= dt; if (zoom.leaveT <= 0) { zoom.hover = null; zoomSync(); } }
+        const f = FPStage.focused, fc = (f && f.userData && f.userData.card) || null;
+        if (fc !== zoom.focus) { zoom.focus = fc; zoomSync(); }
         if (state.dirtyAt >= 0) { state.dirtyAt += dt; if (state.dirtyAt >= 0.1) { state.dirtyAt = -1; refresh({ keepList: true }); state.dirtyAt = -1; } }
         for (const s of sets) s.update(dt, clock);
       },
       hover(obj, on) {
+        // 4차 보완 3: 확대 카드 — 올리면 바로, 떠나면 0.3초 뒤 닫힘(그 사이 확대 카드 위로 오면 유지)
+        if (obj.userData.card) {
+          if (on) { zoom.hover = obj.userData.card; zoom.leaveT = 0; zoomSync(); } else if (zoom.hover === obj.userData.card) zoom.leaveT = ZOOM_GRACE;
+        } else if (on && zoom.hover) { zoom.hover = null; zoom.leaveT = 0; zoomSync(); }
         if (!on) { if (!hintTimer) hint(''); return; }
         const card = obj.userData.card;
         if (card) {
@@ -1300,7 +1431,8 @@ const FPStageCouncil = (() => {
       },
       pick(obj) {
         const card = obj.userData.card;
-        if (card) { press(card); return; }
+        // 4차 보완 3: 누른 카드는 칸으로 날아가 마우스 밑을 떠나도 1.5초 동안 확대 카드에 새 단계를 보인다
+        if (card) { press(card); zoom.hold = card; zoom.holdT = ZOOM_HOLD; zoomSync(); return; }
         if (obj === board) { if (state.issue && !state.open) openIssue(state.issue); moveView(curView === VIEW.issue ? VIEW.table : VIEW.issue); return; }
         if (screens.includes(obj)) moveView(curView === VIEW.screen ? VIEW.table : VIEW.screen);
       },
@@ -1326,5 +1458,5 @@ const FPStageCouncil = (() => {
       onWorldYear(year, city) { if (W && W.apply) W.apply(year, city); },
     });
   }
-  return { TITLE, HALL, ROLES, TREE_BASE, MOVE_MS, levelOf, nextPress, fmtValue, verdict, summary, dioramaState, policyText, keyNames };
+  return { TITLE, HALL, ROLES, TREE_BASE, MOVE_MS, levelOf, nextPress, fmtValue, verdict, summary, dioramaState, policyText, keyNames, KIND, zoomInfo, zoomHtml };
 })();

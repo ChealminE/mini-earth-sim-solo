@@ -757,6 +757,52 @@ body.sheet-open .cs-hint { left: 30%; }
 .cs-lock { color: var(--warn) !important; font-weight: 700; font-size: var(--fs-1); }
 .cs-empty { color: var(--ink-2); }
 .cs-issue { border-top: 1px solid var(--rule); margin-top: var(--sp-2); }
+/* ── 4차 보완 3: 확대 카드(firstperson/fp-stage-council.js zoomHtml) — 카드에 마우스를 올리거나 Tab 초점이면 화면 아래 가운데 ──
+   자리: 오른쪽 설계 판(.cs-panel)을 뺀 왼쪽 칸의 가운데 아래. 위쪽 안내(.cs-hint, top 76 px)·오른쪽 판과 겹치지 않고,
+   1280×720 에서 탁자 앞줄 카드 칸(아래 끝 약 465 px)보다 아래에 들게 낮고 넓게(칸 셋을 옆으로). 넘치면 칸 안에서 스크롤.
+   pointer-events 는 켠다 — 안의 ⓘ 를 누를 수 있게(마우스가 확대 카드 위에 있으면 닫지 않는다).
+   종류 띠 색 = 기술 --ctl-scen-on · 정책 --ctl-view-on(흰 글자 대비는 check_contrast 의 '눌린 버튼' 짝), 쟁점 배지 = --warn-bg/--warn */
+.cs-zoom {
+  position: absolute; bottom: 16px; left: calc((100% - min(30%, 420px) - 16px) / 2); transform: translateX(-50%);
+  /* 높이: 720 px 창에서 앞줄 카드 아래(100% − 486 px), 아주 작은 창에서도 사라지지 않게 150 px 아래로는 줄이지 않는다(넘치면 스크롤) */
+  width: min(820px, calc(100% - min(30%, 420px) - 48px)); max-height: max(150px, calc(100% - 486px)); min-height: 0; overflow: auto; box-sizing: border-box;
+  border-radius: 14px; background: var(--paper-2); border: 2px solid var(--rule); box-shadow: 0 8px 28px var(--fp-shadow);
+  color: var(--ink); font-size: var(--fs-1); line-height: 1.45;
+  opacity: 0; transition: opacity .15s ease-out;
+}
+.cs-zoom.is-on { opacity: 1; }
+.cs-zoom.no-fade { transition: none; }
+@media (prefers-reduced-motion: reduce) { .cs-zoom { transition: none; } }
+body.sheet-open .cs-zoom { left: calc((60% - min(28%, 360px) - 16px) / 2); width: min(820px, calc(60% - min(28%, 360px) - 48px)); }
+.cs-zoom[data-kind="tech"] { border-color: var(--ctl-scen); }
+.cs-zoom[data-kind="policy"] { border-color: var(--ctl-view); }
+.cs-zoom p, .cs-zoom h3, .cs-zoom ol { margin: 0; }
+.cz-band { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); color: var(--on-fill); font-size: var(--fs-2); }
+.cs-zoom[data-kind="tech"] .cz-band { background: var(--ctl-scen-on); }
+.cs-zoom[data-kind="policy"] .cz-band { background: var(--ctl-view-on); }
+.cz-band [data-icon] svg { width: 20px; height: 20px; display: block; }
+.cz-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 var(--sp-2); border-radius: 999px; font-size: var(--fs-1); font-weight: 700; }
+.cz-band > b { margin-right: auto; }   /* 배지(쟁점·잠김)는 오른쪽 끝으로 */
+.cz-tag.is-issue { background: var(--warn-bg); color: var(--warn); }
+.cz-tag.is-lock { background: var(--paper); color: var(--warn); }
+.cz-tag [data-icon] svg { width: 16px; height: 16px; display: block; }
+.cz-body { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) var(--sp-3) var(--sp-2); }
+.cz-col { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cz-col.cz-main { flex: 1.25 1 230px; }
+.cz-name { font-size: var(--fs-3); font-weight: 800; line-height: 1.3; }
+.cz-desc { color: var(--ink-2); }
+.cz-levels { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.cz-levels li { padding: 1px var(--sp-2); border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); font-variant-numeric: tabular-nums; }
+.cz-levels li.is-on { background: var(--ctl-scen-on); border-color: var(--ctl-scen-on); color: var(--on-fill); }
+.cz-levels li.is-locked { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
+.cz-now b, .cz-next b, .cz-opens > b, .cz-issue b { margin-right: 4px; }
+.cz-next { font-weight: 700; color: var(--ink); }
+.cz-lock { padding: var(--sp-1) var(--sp-2); border-radius: 8px; background: var(--warn-bg); color: var(--ink); border-left: 4px solid var(--warn); }
+.cz-chip { display: inline-block; margin: 2px 2px 0 0; padding: 0 var(--sp-2); border-radius: 999px; background: var(--ctl-view-bg); color: var(--ctl-view); font-weight: 700; }
+.cz-issue { display: flex; flex-direction: column; gap: 3px; padding: var(--sp-1) var(--sp-2); border-radius: 8px; background: var(--paper); border-left: 4px solid var(--warn); }
+.cz-issue-t { display: flex; align-items: flex-start; gap: 4px; color: var(--warn); }
+.cz-issue-t > b, .cz-issue-t > [data-icon], .cz-issue-t > .src-i { flex: none; white-space: nowrap; }   /* '쟁점' 낱말이 좁아져 세로로 꺾이지 않게 */
+.cz-issue-t [data-icon] svg { width: 18px; height: 18px; display: block; margin-top: 1px; }
 .cs-issue-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
 .cs-issue-cols ul { margin: 0 0 var(--sp-2); padding-left: 1.1em; font-size: var(--fs-1); }
 .cs-actions { display: flex; gap: var(--sp-2); justify-content: flex-end; flex-wrap: wrap; position: sticky; bottom: 0; margin: var(--sp-2) calc(-1 * var(--sp-4)) 0;

@@ -13,6 +13,8 @@ const Icons = (() => {
     // 협약: 접힌 문서 + 서명선
     accord: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 11h7"/><path d="M9 14h5"/><path d="M9 18c1.2-1.5 2.2-1.5 3 0s2 1.4 3.5-.5"/>',
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+    // 쟁점(찬성·우려를 함께 다는 저울) — 4차 보완 3 회의실 확대 카드·카드 앞면. path 만 써서 캔버스(Path2D)로도 그린다
+    scale: '<path d="M12 4v16"/><path d="M7 20h10"/><path d="M4 7h16"/><path d="M6 7l-3 6h6z"/><path d="M18 7l-3 6h6z"/>',
     // 직접 설계: 쌓은 블록(샌드박스·건축)
     blocks: '<path d="M3 20h18"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/><rect x="8.5" y="6" width="7" height="7"/><path d="M12 3v3"/>',
     car: '<path d="M4 16v-3l2-5h9l3 5h2v3"/><path d="M3 16h18"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M12 3l-2 3h3l-2 3"/>',

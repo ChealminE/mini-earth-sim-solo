@@ -30,7 +30,7 @@
   - `fp-stage-cafe.js` — 미니게임 ① '초록잔 카페'(일회용 컵 vs 텀블러), `fp-stage-recycle.js` — 미니게임 ② 분리배출장, `fp-stage-council.js` — 3장 기후 정책 회의실(시청)
   - `fp-recycle-items.js` — 분리배출 품목·수거함·준비·지역 규칙 데이터. **교사는 이 파일만 고쳐 품목을 넣고 뺀다**
 - `tools/build_single_html.py` — 단일 HTML 빌더, `tools/test_*.js`·`check_*.js` — 검사
-  - 4차 검사: `tools/test_fp_model.js`(1인칭 = 조감 엔진 같은 해 같은 값), `test_actions.js`(문헌값 1-5 표 ±1 %), `test_recycle_items.js`(품목 데이터), `test_society.js`(문헌값 6-3 표 ±1 %·쟁점 문구), `test_fp_stage.js`(무대 품질 규칙·렌더러 복원), `test_export.js`(내보내기 표)
+  - 4차 검사: `tools/test_fp_model.js`(1인칭 = 조감 엔진 같은 해 같은 값), `test_actions.js`(문헌값 1-5 표 ±1 %), `test_recycle_items.js`(품목 데이터), `test_society.js`(문헌값 6-3 표 ±1 %·쟁점 문구), `test_fp_stage.js`(무대 품질 규칙·렌더러 복원·회의실 확대 카드), `test_export.js`(내보내기 표) — 화면 글 금지 표현은 `tools/banned_phrases.js` 한 곳(test_society·test_fp_stage 공용)
   - 사람 확인용 콘솔 스니펫(앱 코드 아님): `tools/check_fp_snippet.js`(1인칭 드로우콜·삼각형·FPS·글자 크기 `checkFp('all')`), `tools/stage_kit_preview.js`(무대 소품 견본), `tools/check_layout_snippet.js`(조감 4해상도)
 
 ## 실행·확인
