@@ -607,5 +607,52 @@ for (const p of PATHS) {
     && FM.mineRun('ssp245', null, ALL, 'korea') !== FM.mineRun('ssp245', null, ALL, 'korea'));
 }
 
+// ── 4차 보완 1: 미션 칸 (firstperson/fp-mission.js) ─────────────────────────────
+{
+  const html = read('firstperson/index.html'), css = read('firstperson/style.css'), pl = read('firstperson/fp-player.js');
+  const ms = read('firstperson/fp-mission.js'), field = read('firstperson/fp-field.js'), soc = read('firstperson/fp-society.js');
+  const strip = t => t.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const box = (html.match(/<section id="mission"[\s\S]*?\n<\/section>/) || [''])[0];
+  check('보완1 미션 칸 #mission 이 있고 기록 배지 #fieldBadge 를 머리로 품었다(배지가 따로 떠 있지 않음)',
+    !!box && /id="fieldBadge"/.test(box) && (html.match(/id="fieldBadge"/g) || []).length === 1 && /id="msTitle"/.test(box) && /id="msNext"/.test(box));
+  check('보완1 숫자 출처 = FPSociety.chapterItems(탐험 지도와 같은 목록)·chapterFrac, 갱신은 FPField.updateBadge 끝에서',
+    /FPSociety\.chapterItems\(c\.n, fp, rows\)/.test(ms) && /FPSociety\.chapterFrac/.test(ms) && /FPMission\.update\(\)/.test((field.match(/FPField\.updateBadge = function[\s\S]*?\n};/) || [''])[0])
+    && /chapterItems, chapterFrac/.test(soc) && !/\/15|\b15\b/.test(strip(ms)));
+  check('보완1 할 일 문구 = 과제 정의의 goal 글 그대로(chapterItems 의 todo)', /todo: p\.task\.goal/.test(soc) && /cur\.todo/.test(ms));
+  check('보완1 J 키 = e.code \'KeyJ\'(한글 ㅓ 같음, 글 칸 무시 규칙 뒤) · 조작법 표·키 안내에 J',
+    /e\.code === 'KeyJ'[\s\S]{0,80}FPMission\.toggle\(\)/.test(pl) && pl.indexOf("'KeyJ'") > pl.indexOf("closest('input[type=\"text\"], textarea, select')")
+    && /<span class="key">J<\/span>미션/.test((html.match(/<div id="keyLine"[\s\S]*?<\/div>/) || [''])[0])
+    && /<span class="key">J<\/span><\/td><td>[^<]*미션/.test(html));
+  check('보완1 숨김: 학습지가 열리면(body.sheet-open)·무대 안(body.in-stage)', /body\.sheet-open[^{]*#mission[^{]*\{[^}]*display: none/.test(css)
+    && /body\.in-stage[^{]*#mission[^{]*\{[^}]*display: none/.test(css));
+  check('보완1 접힘·고정 저장 = fp.ui.missionCollapsed · fp.ui.missionChapter, 탐험 지도에서 장을 펼치면 고정([자동]으로 풂)',
+    /ui\.missionCollapsed = /.test(ms) && /ui\.missionChapter = n/.test(ms) && /delete ui\.missionChapter/.test(ms) && /FPMission\.pin\(Number\(d\.dataset\.ch\)\)/.test(soc));
+  const order = f => [...strip(f).matchAll(/fp-(society|mission|export)\.js/g)].map(m => m[1]).join(',');
+  check('보완1 읽는 순서 fp-society → fp-mission → fp-export (index.html = 빌더 FP_JS)', order(html) === 'society,mission,export' && order(read('tools/build_single_html.py')) === 'society,mission,export');
+  check('보완1 움직임 줄이기면 미션 완료 강조에 효과 없음', /prefers-reduced-motion: reduce\)[^\n]*#mission\.is-anim \.ms-done \{ animation: none/.test(css) && /is-anim', !reduced\(\)/.test(ms));
+  // '지금 미션 고르기'를 vm 으로 — 읽는 순간 DOM 을 건드리지 않아야 한다
+  const cm = vm.createContext({ console, Math, Number, Array, String });
+  vm.runInContext(ms, cm, { filename: 'fp-mission.js' });
+  const FMi = vm.runInContext('FPMission', cm);
+  const it = (key, done) => ({ key, title: key, done, frac: done ? 1 : 0 });
+  const chs = (d1, d2, d3, d4) => [{ n: 1, items: d1 }, { n: 2, items: d2 }, { n: 3, items: d3 }, { n: 4, items: d4 }];
+  const world = chs([it('a1', true), it('a2', true)], [it('b1', true), it('b2', false), it('b3', false), it('b4', false), it('b5', false)], [it('c1', false)], [it('d1', false)]);
+  const p1 = FMi.pickMission(world, null);
+  check('보완1 자동: 덜 끝난 첫 장(2장) · 지금 = 그 장의 첫 미완료 · 다음 = 그 뒤 둘', p1.auto && p1.chapter === 2 && p1.cur.key === 'b2' && p1.next.map(x => x.key).join() === 'b3,b4');
+  const p2 = FMi.pickMission(world, 3);
+  check('보완1 고정: 탐험 지도에서 고른 장(3장)이 덜 끝난 앞 장보다 먼저, 다음 미션도 그 장 안에서만', !p2.auto && p2.chapter === 3 && p2.cur.key === 'c1' && p2.next.length === 0);
+  world[1].items[1].done = true;
+  const p3 = FMi.pickMission(world, null);
+  check('보완1 완료 뒤 다음 미션으로(b2 완료 → b3)', p3.cur.key === 'b3' && p3.next.map(x => x.key).join() === 'b4,b5');
+  const p4 = FMi.pickMission(world, 1);
+  check('보완1 고정한 장을 다 끝냈으면 지금 미션 없음(장 완료 안내 — [자동]으로)', !p4.cur && p4.chapterDone && !p4.allDone);
+  const all = chs([it('a', true)], [it('b', true)], [it('c', true)], [it('d', true)]), p5 = FMi.pickMission(all, null);
+  check('보완1 네 장 모두 끝나면 마지막 장 · 모두 완료', p5.chapter === 4 && !p5.cur && p5.allDone);
+  check('보완1 고정값이 이상하면(9) 자동으로', FMi.pickMission(world, 9).auto);
+  check('보완1 진행 표시 = 과제의 세부 개수(\'냉수대 분석 3/5회\', 개수 조건엔 \'회\' 없음)',
+    FMi.subText({ label: '냉수대 분석', n: 3, goal: 5 }) === '냉수대 분석 3/5회' && FMi.subText({ label: '행동 3개 이상 고름', n: 7, goal: 3 }) === '행동 3개 이상 고름 3/3'
+    && FMi.subText({ label: '달라진 점', ok: false }) === '달라진 점');
+}
+
 console.log(fails ? `\n실패 ${fails}건` : '\n전부 통과');
 process.exit(fails ? 1 : 0);

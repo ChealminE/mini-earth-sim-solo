@@ -238,20 +238,26 @@ const FPSociety = (() => {
     { n: 3, role: '결정자', time: '현재 → 미래', what: '기후 정책 회의실 → 우리 사회의 미래', nos: '⑫~⑭' },
     { n: 4, role: '성찰', time: '—', what: '나 · 우리 사회 · 목표를 한 표에, 학습지 내보내기', nos: '⑮' },
   ]);
-  // 장마다 과제 목록 [{ title, done, frac }]. 1장 = 측정 ①② + 현장 ③④⑤(fp-field), 3·4장 = 위 SOC_TASKS.
+  // 장마다 과제 목록 [{ title, done, frac, key, todo, subs, sel, place }]. 1장 = 측정 ①② + 현장 ③④⑤(fp-field), 3·4장 = 위 SOC_TASKS.
   //   2장은 F5 의 행동 과제 ⑥~⑪(FPField.actionProgress). 그 함수가 없을 때(예전 파일 조합)만 체험 여부 셋(행동 고르기·카페·분리배출)으로 대신한다.
+  // 4차 보완 1: 미션 칸(fp-mission.js)도 이 목록 하나만 읽는다 — 탐험 지도·배지·미션 칸의 숫자가 어긋나지 않게.
+  //   그래서 미션 칸이 쓰는 것(할 일 = 과제 정의의 goal 글 그대로, 세부 조건 subs, 학습지 카드 선택자 sel, 장소 place)도 여기서 같이 넘긴다.
+  //   place = 미니맵 목표(FPMinimap.setTarget) 이름 — 과제가 그 장소에서만 되는 것(카페·분리배출장·시청 회의실)만.
+  const PLACE = { act_cafe: 'cafe', act_recycle: 'recycle', soc_design: 'council' };
+  const item = (p, key, sel) => ({ title: p.task.title, done: p.done, frac: p.frac, key, todo: p.task.goal || '', subs: p.subs || [], sel, place: PLACE[key] || null });
   function chapterItems(n, fp, rows) {
     if (n === 1 && typeof FPField !== 'undefined' && FPField.taskProgress) {
-      return [...FPField.taskProgress(), ...FPField.fieldProgress()].map(p => ({ title: p.task.title, done: p.done, frac: p.frac }));
+      return [...FPField.taskProgress().map(p => item(p, `inq${p.task.id}`, `[data-it="${p.task.id}"]`)),
+        ...FPField.fieldProgress().map(p => item(p, p.task.id, `[data-ft="${p.task.id}"]`))];
     }
     if (n === 2) {
-      if (typeof FPField !== 'undefined' && typeof FPField.actionProgress === 'function') return FPField.actionProgress().map(p => ({ title: p.task.title, done: p.done, frac: p.frac }));
+      if (typeof FPField !== 'undefined' && typeof FPField.actionProgress === 'function') return FPField.actionProgress().map(p => item(p, p.task.id, `[data-at="${p.task.id}"]`));
       const act = (fp && fp.actions) || {}, log = act.minigameLog || {};
       const chosen = typeof FPActions !== 'undefined' ? FPActions.chosen().ids.length : (Array.isArray(act.chosen) ? act.chosen.length : 0);
       return [{ title: '행동 하나 이상 고르기', done: chosen > 0 }, { title: '카페 체험', done: Array.isArray(log.cafe) && log.cafe.length > 0 },
         { title: '분리배출장 체험', done: Array.isArray(log.recycle) && log.recycle.length > 0 }].map(x => ({ ...x, frac: x.done ? 1 : 0 }));
     }
-    return taskProgress(fp, rows).filter(p => p.task.chapter === n).map(p => ({ title: p.task.title, done: p.done, frac: p.frac }));
+    return taskProgress(fp, rows).filter(p => p.task.chapter === n).map(p => item(p, p.task.id, `[data-st="${p.task.id}"]`));
   }
   const chapterFrac = items => (items.length ? items.reduce((a, x) => a + x.frac, 0) / items.length : 0);
 
@@ -305,6 +311,13 @@ const FPSociety = (() => {
     if (!mapBox || !taskBox) return;
     try { const c = Number(WorksheetStore.readFp().ui.chapter); if (c >= 1 && c <= 4) openChapter = c; } catch (e) { /* 1장 */ }
     mapBox.addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('[data-ch]'); if (d && d.open && Number(d.dataset.ch) !== openChapter) setChapter(Number(d.dataset.ch)); }, true);
+    // 4차 보완 1: 학생이 장을 펼치면 미션 칸도 그 장으로 고정(fp.ui.missionChapter — [자동]으로 푼다).
+    //   toggle 이 아니라 click 으로 받는다: 다시 그릴 때(innerHTML 의 <details open>)도 toggle 이 와서 사람의 고름과 구분이 안 된다.
+    //   summary 를 Enter·Space 로 눌러도 click 이 온다. 누르는 순간 닫혀 있던 장만(곧 펼쳐질 장) — 접는 손짓은 고정하지 않는다
+    mapBox.addEventListener('click', e => {
+      const s = e.target.closest && e.target.closest('summary'), d = s && s.parentElement;
+      if (d && d.dataset.ch && !d.open && typeof FPMission !== 'undefined') FPMission.pin(Number(d.dataset.ch));
+    });
     taskBox.addEventListener('input', e => {
       const card = e.target.closest('[data-st]');
       if (!card || !e.target.dataset.key) return;
@@ -324,10 +337,11 @@ const FPSociety = (() => {
     const q = new URLSearchParams(window.__FP_QUERY__ || location.search), ch = Number(q.get('chapter'));
     if (ch >= 1 && ch <= 4) {
       setChapter(ch);
+      if (typeof FPMission !== 'undefined') FPMission.pin(ch);   // 4차 보완 1: 수업에서 정한 장이면 미션 칸도 그 장
       if (typeof FPSheet !== 'undefined' && !(typeof FPOnboard !== 'undefined' && FPOnboard.isOpen)) { FPSheet.open('tasks'); setChapter(ch, true); }
     }
   }
 
   return { YEARS, PATHS, ROWS, ME_SCALE, SOC_TASKS, CHAPTERS, M_SUBS, M_GOAL, table, societyDelta, mineDelta, aerialQuery, aerialHref, savedLevers,
-    taskProgress, chapterItems, draftChanged, render, renderTasks, init };
+    taskProgress, chapterItems, chapterFrac, draftChanged, render, renderTasks, init };
 })();

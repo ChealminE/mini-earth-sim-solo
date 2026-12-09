@@ -568,7 +568,7 @@ FPField.renderTasks = function () {
   }
   box.innerHTML = prog.map(p => {
     const t = p.task;
-    return `<div class="task-card${p.done ? ' done' : ''}">` +
+    return `<div class="task-card${p.done ? ' done' : ''}" data-it="${t.id}">` +   // data-it: 미션 칸 [학습지에서 보기]가 이 카드로 스크롤
       `<div class="t-head"><span class="t-title">${t.title}</span>` +
       `<span class="t-badge">${p.done ? '✓ 완료' : Math.round(p.frac * 100) + '%'}</span></div>` +
       `<div class="t-concept">${t.concept}</div>` +
@@ -767,6 +767,9 @@ FPField.updateBadge = function () {
   if (this.badge) this.badge.textContent = `기록 ${this.rows.length} · 과제 ${t.done}/${t.total}`;
   const tally = document.getElementById('fieldTaskTally');
   if (tally) tally.textContent = `${t.done}/${t.total}`;
+  // 4차 보완 1: 미션 칸(배지를 머리로 품은 오른쪽 위 칸)도 같은 때 고친다 — 기록·글·행동·미니게임·회의실 뒤 모두 이 함수를 거친다
+  //   (FPSociety.renderMap 도 끝에서 이 함수를 부른다). 미션 칸은 fp-field 뒤에 읽히므로 부를 때 있는지 본다
+  if (typeof FPMission !== 'undefined') FPMission.update();
 };
 FPField.refresh = function () {
   if (!this.el) return;

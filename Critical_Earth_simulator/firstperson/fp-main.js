@@ -298,6 +298,7 @@ FPActions.councilHook = () => {
   FPField.toast(now ? '미니맵에 시청(기후 정책 회의실) 위치를 표시했어요 — 화살표를 따라가 보세요 (F 로 학습지 닫기)'
     : `미니맵에 시청 위치를 표시했어요 — 들어가려면 현재(${FPModel.NOW_YEAR})로 가야 해요`, 3600);
 };
+FPMission.init(); // 4차 보완 1: 오른쪽 위 미션 칸 — 탐험 지도(FPSociety)·배지(FPField)·행동(FPActions)이 다 선 뒤라 첫 숫자가 맞다
 FPOnboard.init(); // 4차 D4: 첫 진입 안내 3장(본 적 없으면 바로 띄운다). Icons.fill 앞이라 안내 속 아이콘도 채워진다
 // 4차 D1: 정적 마크업의 <span data-icon=…> 을 조감과 같은 SVG 아이콘으로 채운다(이모지는 기기마다 모양이 달라서 안 씀)
 Icons.fill();

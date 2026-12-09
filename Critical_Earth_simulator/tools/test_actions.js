@@ -350,8 +350,8 @@ check('④ 행동 없음 → 배출 함수가 기준과 모든 해에 같다', (
   // 로드 순서: fp-timeline 뒤, fp-tools 앞 — HTML 과 빌더 목록이 같은가
   const fpHtml = read('firstperson/index.html'), bld = read('tools/build_single_html.py');
   check('F2 로드 순서: fp-timeline → fp-actions → fp-tools (HTML · 빌더 FP_JS)',
-    /fp-timeline\.js"><\/script>\s*(<!--[^]*?-->\s*)?<script src="fp-actions\.js"><\/script>\s*(<!--[^]*?-->\s*<script src="fp-society\.js"><\/script>\s*)?(<!--[^]*?-->\s*<script src="fp-export\.js"><\/script>\s*)?<script src="fp-tools\.js">/.test(fpHtml)   // 4차 T4: [우리 사회] 탭이 fp-actions 바로 뒤에, 4차 G1: 내보내기(fp-export)가 그 뒤에 올 수 있다
-    && /"firstperson\/fp-timeline\.js",\s*"firstperson\/fp-actions\.js", ("firstperson\/fp-society\.js", )?("firstperson\/fp-export\.js", )?"firstperson\/fp-tools\.js"/.test(bld));
+    /fp-timeline\.js"><\/script>\s*(<!--[^]*?-->\s*)?<script src="fp-actions\.js"><\/script>\s*(<!--[^]*?-->\s*<script src="fp-society\.js"><\/script>\s*)?(<!--[^]*?-->\s*<script src="fp-mission\.js"><\/script>\s*)?(<!--[^]*?-->\s*<script src="fp-export\.js"><\/script>\s*)?<script src="fp-tools\.js">/.test(fpHtml)   // 4차 T4: [우리 사회] 탭이 fp-actions 바로 뒤에, 4차 보완 1: 미션 칸(fp-mission)이 그 뒤에, 4차 G1: 내보내기(fp-export)가 그 뒤에 올 수 있다
+    && /"firstperson\/fp-timeline\.js",\s*"firstperson\/fp-actions\.js", ("firstperson\/fp-society\.js", )?("firstperson\/fp-mission\.js", )?("firstperson\/fp-export\.js", )?"firstperson\/fp-tools\.js"/.test(bld));
   check('F2 E 키는 e.code 로 받는다(한글 자판 ㄷ, 함정 5)', /e\.code === 'KeyE'/.test(read('firstperson/fp-player.js')));
   // F3: 사회의 선택 SSP 세 설명은 조감 미래 예측 PRESET_DESC 와 같은 글(F §3 '같은 이름·PRESET_DESC 문구')
   const tf = read('js/tab-future.js');
@@ -486,7 +486,7 @@ check('④ 행동 없음 → 배출 함수가 기준과 모든 해에 같다', (
   const ap = F.actionProgress();
   check('F5 FPField.actionProgress() → 여섯 줄 { task.title, done, frac } (FPSociety.chapterItems 2장이 읽음), 저장값만으로 ⑥ 완료',
     ap.length === 6 && ap.every(p => typeof p.task.title === 'string' && typeof p.done === 'boolean' && p.frac >= 0 && p.frac <= 1) && ap[0].done
-    && /FPField\.actionProgress\(\)\.map\(p => \(\{ title: p\.task\.title, done: p\.done, frac: p\.frac \}\)\)/.test(soc));
+    && /FPField\.actionProgress\(\)\.map\(p => item\(p, p\.task\.id/.test(soc) && /const item = \(p, key, sel\) => \(\{ title: p\.task\.title, done: p\.done, frac: p\.frac,/.test(soc));   // 4차 보완 1: 미션 칸 몫(key·todo·subs)을 덧붙인 같은 목록
   check('F5 저장 모양 = 현장 과제와 같음 { id, title, link, obs, diff, scenario, time } (조감 renderFp, 함정 4)',
     /fp\.tasks\[id\] \|\| \{ id, title: t\.title, link: ACT_LINK, obs: \{\} \}/.test(field) && /link: ACT_LINK, scenario: typeof FPScenario/.test(field));
   const iF = html.indexOf('id="fieldTasks"'), iA = html.indexOf('id="actTasks"'), iS = html.indexOf('id="socTasks"');

@@ -291,10 +291,11 @@ function unzipStore(buf) {
     && /id="fieldXlsxBtn" class="btn btn--rec is-on"/.test(html) && /엑셀로 내보내기/.test(html) && /CSV로 내보내기/.test(html));
   check('기록 지우기는 확인 대화 · 엑셀/CSV 는 FPExport', /confirm\(`측정 기록/.test(field) && /FPExport\.xlsx\(\)/.test(field) && /FPExport\.csv\(\)/.test(field) && !/FPField\.toCSV/.test(field));
   const srcs = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-  check('1인칭 로드 순서: worksheet-store → xlsx-lite … fp-society → fp-export → fp-tools (빌더 FP_JS 와 같은 자리)',
-    srcs.indexOf('/js/xlsx-lite.js') === srcs.indexOf('/js/worksheet-store.js') + 1 && srcs.indexOf('fp-export.js') === srcs.indexOf('fp-society.js') + 1
-    && srcs.indexOf('fp-tools.js') === srcs.indexOf('fp-export.js') + 1
-    && /"js\/worksheet-store\.js", "js\/xlsx-lite\.js"/.test(builder) && /"firstperson\/fp-society\.js", "firstperson\/fp-export\.js", "firstperson\/fp-tools\.js"/.test(builder));
+  // 4차 보완 1: fp-society 와 fp-export 사이에 미션 칸(fp-mission)이 들어왔다 — 내보내기가 사회 과제 뒤라는 뜻은 그대로
+  check('1인칭 로드 순서: worksheet-store → xlsx-lite … fp-society → fp-mission → fp-export → fp-tools (빌더 FP_JS 와 같은 자리)',
+    srcs.indexOf('/js/xlsx-lite.js') === srcs.indexOf('/js/worksheet-store.js') + 1 && srcs.indexOf('fp-mission.js') === srcs.indexOf('fp-society.js') + 1
+    && srcs.indexOf('fp-export.js') === srcs.indexOf('fp-mission.js') + 1 && srcs.indexOf('fp-tools.js') === srcs.indexOf('fp-export.js') + 1
+    && /"js\/worksheet-store\.js", "js\/xlsx-lite\.js"/.test(builder) && /"firstperson\/fp-society\.js", "firstperson\/fp-mission\.js", "firstperson\/fp-export\.js", "firstperson\/fp-tools\.js"/.test(builder));
   check('기록은 저장소에 · 되살림 · 상한 안내', /FieldStore\.addRecord\(toRecord\(row\)\)/.test(field) && /this\.rows\.push\(\.\.\.FieldStore\.loadRecords\(\)\)/.test(field) && /id="fieldCapNote"/.test(html));
   check('옛 야장 열(시각 · 바람 · 게임 시간 · 해수 pCO₂) 없음', !/wind: '무풍'|gameTime:|hour: FPWorld\.hour|pco2Sw:/.test(field));
   check('조감 안내 문구: "1인칭 학습지 [기록]의 엑셀로"', /1인칭 학습지 \[기록\]의 엑셀로/.test(read('js/worksheet.js')) && !/야장\(F\)의 CSV/.test(read('js/worksheet.js')));

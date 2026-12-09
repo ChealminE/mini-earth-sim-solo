@@ -16,7 +16,7 @@ html, body {
 canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
 
 /* ── 3D 위 종이 패널 (공통 바탕) ─────────────────────────────────────────── */
-#hud, #timeline, #keyLine, #hotbar, #fieldBadge, #toast, #actHint, .start-box, .resume-box, .ob-box {
+#hud, #timeline, #keyLine, #hotbar, #mission, #toast, #actHint, .start-box, .resume-box, .ob-box {
   background: color-mix(in srgb, var(--paper-2) var(--fp-panel-mix), transparent);
   border: 1px solid var(--rule);
   color: var(--ink);
@@ -186,16 +186,58 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
 
 /* 4차 E1: 학습지 [과제]의 배출 경로 목록(select--scen)을 타임라인으로 옮기며 지웠다 — 경로 선택은 F3 '사회의 선택' */
 
-/* ── 기록 배지 (오른쪽 위 — 학습지가 닫혀 있어도 기록이 쌓이는 걸 보이게) ── */
-#fieldBadge {
-  position: fixed; right: 14px; top: 14px; z-index: 6;
-  padding: var(--sp-1) var(--sp-3); border-radius: var(--radius);
-  color: var(--ink-2); font-size: var(--fs-2); font-weight: 600; letter-spacing: .3px;
-  transition: background-color .25s, color .25s, border-color .25s;
-  pointer-events: none;
+/* ── 미션 칸 (4차 보완 1, firstperson/fp-mission.js) — 오른쪽 위. 예전 기록 배지(#fieldBadge)를 머리 줄로 품었다 ──
+   폭 272 px: 1280 px 에서 타임라인(가운데, 최대 680 px → 오른쪽 끝 980)과 겹치지 않는 폭(1280 − 14 − 272 = 994).
+   z-index 51 = 시작 안내(50) 위: 잠금이 풀리면 '3D를 클릭해 계속' 덮개가 화면을 덮는데, 그때도 이 칸의 버튼은 눌려야 한다
+   (잠금 중에는 커서가 없어 누를 수 없다). 학습지 첫 안내(70)·무대(숨김)보다는 아래. */
+#mission {
+  position: fixed; right: 14px; top: 14px; z-index: 51; width: 272px; box-sizing: border-box;
+  max-height: calc(100vh - 28px); overflow: auto;
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--radius);
+  font-size: var(--fs-1); line-height: 1.45; color: var(--ink);
+  transition: border-color .25s;
 }
-/* 기록된 순간 잠깐 '기록' 영역색으로 번쩍 */
+#mission p { margin: 0; }
+#mission .ms-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+#mission .ms-top .btn { min-height: 26px; }
+#mission .ms-top .key { margin: 0 2px 0 0; }
+/* 기록 배지 = 머리 줄 왼쪽 글. 기록된 순간 잠깐 '기록' 영역색으로 번쩍(예전과 같은 약속) */
+#fieldBadge {
+  padding: 1px var(--sp-2); border-radius: 999px; border: 1px solid transparent;
+  color: var(--ink-2); font-size: var(--fs-2); font-weight: 600; letter-spacing: .3px; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background-color .25s, color .25s, border-color .25s;
+}
 #fieldBadge.on { background: var(--ctl-rec-bg); color: var(--ctl-rec); border-color: var(--rec-flash); }
+#mission .ms-ch { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-1); }
+#mission .ms-ch b { font-size: var(--fs-2); white-space: nowrap; }
+#mission .ms-chbar, #mission .ms-curbar { flex: 1 1 auto; display: block; height: 8px; border-radius: 4px; background: var(--paper-3); overflow: hidden; }
+#mission .ms-chbar i, #mission .ms-curbar i { display: block; height: 100%; background: var(--ctl-scen); }
+#mission #msPct { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+#mission #msAuto { min-height: 26px; }
+#mission [hidden] { display: none !important; }
+#mission .ms-label { color: var(--ink-2); font-weight: 600; margin-top: var(--sp-2); }
+#mission .ms-cur { border-top: 1px solid var(--rule); margin-top: var(--sp-2); }
+#mission .ms-title { font-size: var(--fs-3); font-weight: 700; line-height: 1.35; }
+#mission .ms-todo { font-size: var(--fs-2); color: var(--ink-2); line-height: 1.45; margin: 2px 0 var(--sp-1); }
+#mission .ms-curbar { margin: var(--sp-1) 0; }
+#mission .ms-subs { display: flex; flex-wrap: wrap; gap: 4px; }
+#mission .ms-sub { padding: 0 var(--sp-2); border-radius: 999px; background: var(--paper-3); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#mission .ms-sub.ok { background: var(--ctl-scen-on); color: var(--on-fill); }
+#mission .ms-btns { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: var(--sp-2); }
+#mission .ms-empty { margin-top: var(--sp-2); padding-top: var(--sp-2); border-top: 1px solid var(--rule); color: var(--ink-2); font-size: var(--fs-2); }
+/* 다음 미션 둘 — 흐리게(보조 글자색, 굵기 보통). 반투명 글자는 쓰지 않는다(D2: 밝은 하늘 위에서 대비가 무너짐) */
+#mission .ms-next ul { margin: 2px 0 0; padding-left: 1.2em; color: var(--ink-3); }
+#mission .ms-next li { line-height: 1.4; }
+/* '미션 완료!' — 짧게 강조(1.8초). 움직임 줄이기면 .is-anim 이 없어 글만 바뀐다 */
+#mission .ms-done { margin-top: var(--sp-2); padding: var(--sp-1) var(--sp-2); border-radius: 8px; background: var(--ctl-scen-on); color: var(--on-fill); font-size: var(--fs-2); font-weight: 700; }
+#mission.is-done { border-color: var(--ctl-scen); }
+#mission.is-anim .ms-done { animation: ms-pop .45s ease-out; }
+@keyframes ms-pop { from { transform: scale(.94); } 60% { transform: scale(1.03); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #mission, #fieldBadge { transition: none; } #mission.is-anim .ms-done { animation: none; } }
+#mission.is-collapsed { padding-bottom: var(--sp-1); }
+/* [학습지에서 보기]로 간 과제 카드 — 잠깐 초점색 테두리 */
+.task-card.is-target { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .field-table { width: 100%; border-collapse: collapse; font-size: var(--fs-1); }
 .field-table th {
@@ -351,7 +393,7 @@ body.sheet-open #timeline .tl-hint { display: none; }
 /* 1280 px 에서 3D 칸은 768 px — 가운데 타임라인(약 600 px)이 왼쪽 위 HUD 와 겹친다. 학습지가 열린 동안은 걷기·도구가 막혀
    HUD 의 구역·도구 글이 쓸모없고 연도·갈래는 타임라인이 크게 보여 주므로 HUD 를 숨긴다(닫으면 다시 보인다) */
 body.sheet-open #hud { display: none; }
-body.sheet-open #hotbar, body.sheet-open #keyLine, body.sheet-open #fieldBadge { display: none; }
+body.sheet-open #hotbar, body.sheet-open #keyLine, body.sheet-open #fieldBadge, body.sheet-open #mission { display: none; }
 
 /* ── 학습지 [과제] '조작법' 절 (4차 D4, 예전 H 패널) ── */
 .key-table { border-collapse: collapse; width: 100%; font-size: var(--fs-2); }
@@ -440,7 +482,7 @@ body.sheet-open #actHint, body.sheet-open #doorHint, body.in-stage #doorHint { d
    ============================================================================ */
 /* 무대 안에서는 세계의 십자선·HUD·타임라인·단축바·지도·기록 배지·행동 안내·수중 틴트가 쓸모없다 */
 body.in-stage #crosshair, body.in-stage #hud, body.in-stage #timeline, body.in-stage #keyLine, body.in-stage #hotbar,
-body.in-stage #minimapBox, body.in-stage #fieldBadge, body.in-stage #actHint, body.in-stage #waterOverlay, body.in-stage #timeFade { display: none; }
+body.in-stage #minimapBox, body.in-stage #fieldBadge, body.in-stage #mission, body.in-stage #actHint, body.in-stage #waterOverlay, body.in-stage #timeFade { display: none; }
 body.in-stage canvas#gl { cursor: default; }
 body.in-stage canvas#gl.is-pick { cursor: pointer; }
 
