@@ -21,8 +21,9 @@
   - `fp-onboard.js` — 첫 진입 안내 3장(`fp.ui.onboarded`)
   - `fp-timeline.js` — 위 가운데 타임라인 막대(정거장·슬라이더·[기준 미래 | 나의 미래], [ ] 키)
   - `fp-actions.js` — [나의 행동] 탭 행동 카드·참여 규모·우리 도시·미래 비교 표 + 세계 속 행동 지점 4곳
-  - `fp-society.js` — [우리 사회] 탭(목표 비교·설계 요약·쟁점 메모)·과제 ⑫~⑮·탐험 지도 네 장
-  - `fp-mission.js` — 오른쪽 위 미션 칸(지금 미션 1·다음 2, 기록 배지 `#fieldBadge` 를 머리로 품음, 숫자는 `FPSociety.chapterItems`만, J 접기, 고정 장 `fp.ui.missionChapter`)
+  - 과제는 다섯(4차 보완 4): ① 지금 재기 · ② 시나리오를 골라 2100년 재기 · ③ 카페 · ④ 분리배출장(`fp-field.js` INQUIRY·ACT_TASKS) · ⑤ 미래 정책(`fp-society.js` SOC_TASKS). 순서는 `FPSociety.missionItems` 한 곳
+  - `fp-society.js` — [우리 사회] 탭(목표 비교·설계 요약·쟁점 메모)·과제 ⑤·탐험 지도(과제 다섯 한 줄)
+  - `fp-mission.js` — 오른쪽 위 미션 칸(지금 미션 1·다음 2, 기록 배지 `#fieldBadge` 를 머리로 품음, 숫자는 `FPSociety.missionItems`만, J 접기)
   - `fp-export.js` — 엑셀(시트 7장)·CSV 내보내기. 맨 위 `LAYOUT` 한 곳에서 시트·열 이름·순서를 고친다
   - `fp-tech-world.js` — 세계 속 기후테크(해상풍력·지붕 태양광·숲·CCUS·DAC·SMR·충전소, 개수는 `FPModel.techState`에서만)
   - `fp-stage.js` — 미터 축척 무대 공통 틀(들어가기·나오기, 렌더러 저장→복원, 사진 자세 `?stage=&shot=`)

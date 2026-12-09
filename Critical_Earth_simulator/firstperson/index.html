@@ -60,7 +60,7 @@
       <h2>3. 시간과 행동</h2>
       <p>같은 자리를 <b>다른 해</b>에서 재 보세요. 연도는 화면 위 <b>타임라인</b>에서 바꿉니다 — 탐험 중에는 <span class="key">[</span> · <span class="key">]</span> 키로 정거장(1850 ~ 2100)을 오갑니다.</p>
       <p>도시의 멀티탭·자전거 거치대·버스 정류장·여행사에서 하는 탄소중립 행동(<span class="key">E</span>)은 학습지 [나의 행동]에 쌓입니다. 행동은 <b>현재(2026년)</b>에서만 고를 수 있습니다.</p>
-      <p>네 장으로 된 <b>탐험 지도</b>(관측자 · 시민 · 결정자 · 성찰)는 학습지 [과제] 탭 맨 위에 있어요.</p>
+      <p>다섯 과제로 된 <b>탐험 지도</b>(① 지금 재기 → ② 시나리오를 골라 2100년 재기 → ③ 카페 → ④ 분리배출장 → ⑤ 미래 정책)는 학습지 [과제] 탭 맨 위에 있어요. 오른쪽 위 미션 칸이 지금 할 과제를 보여 줘요.</p>
       <p class="ob-sub">조작법은 언제든 <span class="key">H</span> 또는 학습지 [과제] 맨 아래 '조작법'에서 다시 볼 수 있습니다.</p>
     </section>
     <div class="ob-actions">
@@ -134,17 +134,16 @@
 </div>
 
 <!-- 4차 보완 1: 미션 칸(firstperson/fp-mission.js) — 오른쪽 위에 늘 떠 있는 '지금 미션'. 예전 기록 배지(#fieldBadge)를 머리로 품었다
-     (id 그대로 — FPField.updateBadge·flash 가 고친다). 숫자·제목·할 일은 모두 FPSociety.chapterItems(탐험 지도와 같은 목록)에서.
+     (id 그대로 — FPField.updateBadge·flash 가 고친다). 숫자·제목·할 일은 모두 FPSociety.missionItems(탐험 지도와 같은 목록 — 과제 다섯)에서.
      학습지가 열리거나 무대 안이면 숨긴다(CSS). J 로 접고 편다. z-index 가 시작 안내보다 위라 잠금이 풀린 동안 버튼을 누를 수 있다 -->
 <section id="mission" aria-label="지금 미션">
   <div class="ms-top">
-    <div id="fieldBadge">기록 0 · 과제 0/15</div>
+    <div id="fieldBadge">기록 0 · 과제 0/5</div>
     <button class="btn btn--nav btn--sm" type="button" id="msToggle" aria-expanded="true" aria-controls="msBody"><span class="key">J</span><span id="msToggleText">접기</span></button>
   </div>
   <div class="ms-ch">
-    <b id="msChName">1장 · 관측자</b>
-    <span class="ms-chbar" role="img" aria-label="1장 진행 0 %"><i id="msBar"></i></span><span id="msPct">0 %</span>
-    <button class="btn btn--nav btn--sm" type="button" id="msAuto" hidden title="탐험 지도에서 고른 장 고정을 풀고, 덜 끝난 첫 장으로">자동</button>
+    <b id="msChName">전체 진행</b>
+    <span class="ms-chbar" role="img" aria-label="전체 진행 0 %"><i id="msBar"></i></span><span id="msPct">0 %</span>
   </div>
   <div id="msBody">
     <p id="msDone" class="ms-done" role="status" aria-live="polite" hidden></p>
@@ -199,21 +198,21 @@
     <button id="sheetClose" class="btn btn--nav btn--sm" type="button" aria-label="학습지 닫기 (F 또는 Esc)"><span data-icon="close"></span>닫기 <span class="key">F</span></button>
   </header>
   <div class="sheet-tabs" role="tablist" aria-label="학습지 탭">
-    <button type="button" role="tab" id="shTabTasks" aria-controls="shPanelTasks" aria-selected="true" tabindex="0">과제 <span class="tab-sub" id="fieldTaskTally">0/15</span></button>
+    <button type="button" role="tab" id="shTabTasks" aria-controls="shPanelTasks" aria-selected="true" tabindex="0">과제 <span class="tab-sub" id="fieldTaskTally">0/5</span></button>
     <button type="button" role="tab" id="shTabRecords" aria-controls="shPanelRecords" aria-selected="false" tabindex="-1">기록</button>
     <button type="button" role="tab" id="shTabActions" aria-controls="shPanelActions" aria-selected="false" tabindex="-1">나의 행동</button>
     <button type="button" role="tab" id="shTabSociety" aria-controls="shPanelSociety" aria-selected="false" tabindex="-1">우리 사회</button>
   </div>
 
-  <!-- [과제]: 측정 과제(기록 수로 판정) + 현장 과제(두 연도 관찰 글) + 연도·배출 경로 -->
+  <!-- [과제]: 4차 보완 4 — 과제 다섯(① 지금 재기 · ② 2100년 재기 · ③ 카페 · ④ 분리배출장 · ⑤ 미래 정책). 판정은 기록 수·글 유무·체험 여부 -->
   <section class="sheet-panel" role="tabpanel" id="shPanelTasks" aria-labelledby="shTabTasks" tabindex="0">
-    <!-- 4차 T5: 탐험 지도(네 장) — firstperson/fp-society.js. 교사용 ?chapter=3 이면 그 장을 펼친 채 시작 -->
+    <!-- 4차 보완 4: 탐험 지도(과제 다섯 한 줄) — firstperson/fp-society.js. 한 단계를 누르면 그 과제 카드로. ① 은 #fieldTasks, ②③④ 는 #actTasks, ⑤ 는 #socTasks -->
     <div class="soc-map" id="socMap"></div>
     <p class="task-intro" id="fieldTaskIntro"></p>
     <div class="task-grid" id="fieldTasks"></div>
-    <!-- 4차 F5: 행동 과제 ⑥~⑪(2장 시민 — fp.tasks, 현장 과제와 같은 모양 · firstperson/fp-field.js renderActionTasks) -->
+    <!-- 과제 ② 시나리오 2100년 재기 · ③ 카페 · ④ 분리배출장(fp.tasks — firstperson/fp-field.js renderActionTasks) -->
     <div class="task-grid" id="actTasks"></div>
-    <!-- 4차 T5: 사회의 선택 과제 ⑫~⑮(fp.tasks — 현장 과제와 같은 모양, 조감 [기록] '1인칭 현장 기록'에도 보인다) -->
+    <!-- 과제 ⑤ 미래 정책(fp.tasks — 현장 과제와 같은 모양, 조감 [기록] '1인칭 현장 기록'에도 보인다) -->
     <div class="task-grid" id="socTasks"></div>
     <p class="field-note">측정 과제의 완료 여부는 <b>학습지에 쌓인 기록 수</b>로만 판정합니다 — 값이 맞고 틀리고가 아니라,
       조건을 채울 만큼 재었는지를 봅니다. 결론은 [기록] 탭의 평균과 표준편차로 내리세요.</p>
@@ -374,7 +373,7 @@
 <script src="fp-actions.js"></script>
 <!-- 4차 T4: 학습지 [우리 사회] 탭(목표 비교·조감 연결) — fp-actions 뒤 -->
 <script src="fp-society.js"></script>
-<!-- 4차 보완 1: 오른쪽 위 미션 칸 — fp-society(chapterItems) 뒤. 읽는 순간에는 정의만, init 은 fp-main -->
+<!-- 4차 보완 1: 오른쪽 위 미션 칸 — fp-society(missionItems) 뒤. 읽는 순간에는 정의만, init 은 fp-main -->
 <script src="fp-mission.js"></script>
 <!-- 4차 G1: 학습지 내보내기(.xlsx 시트 7장 · .csv) — 읽는 순간에는 정의만, 버튼은 FPField.init 이 단다 -->
 <script src="fp-export.js"></script>

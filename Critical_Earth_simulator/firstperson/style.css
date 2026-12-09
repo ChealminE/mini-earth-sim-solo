@@ -210,11 +210,10 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
 }
 #fieldBadge.on { background: var(--ctl-rec-bg); color: var(--ctl-rec); border-color: var(--rec-flash); }
 #mission .ms-ch { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-1); }
-#mission .ms-ch b { font-size: var(--fs-2); white-space: nowrap; }
+#mission .ms-ch b { font-size: var(--fs-1); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 #mission .ms-chbar, #mission .ms-curbar { flex: 1 1 auto; display: block; height: 8px; border-radius: 4px; background: var(--paper-3); overflow: hidden; }
 #mission .ms-chbar i, #mission .ms-curbar i { display: block; height: 100%; background: var(--ctl-scen); }
 #mission #msPct { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
-#mission #msAuto { min-height: 26px; }
 #mission [hidden] { display: none !important; }
 #mission .ms-label { color: var(--ink-2); font-weight: 600; margin-top: var(--sp-2); }
 #mission .ms-cur { border-top: 1px solid var(--rule); margin-top: var(--sp-2); }
@@ -827,16 +826,17 @@ body.sheet-open .cs-zoom { left: calc((60% - min(28%, 360px) - 16px) / 2); width
 .soc-note { display: flex; flex-direction: column; gap: 2px; margin-bottom: var(--sp-2); }
 .soc-note textarea { width: 100%; box-sizing: border-box; font: inherit; }
 .soc-map { margin-bottom: var(--sp-3); }
-.soc-ch { border: 1px solid var(--rule); border-radius: 10px; margin: 0 0 var(--sp-1); background: var(--paper); }
-.soc-ch summary { display: grid; grid-template-columns: 3em 4.5em minmax(0, 1fr) 7em 3.2em; gap: var(--sp-2); align-items: center; padding: var(--sp-1) var(--sp-3); cursor: pointer; }
-.soc-ch[open] { border-color: var(--ctl-view); }
-.soc-ch-n { font-weight: 800; }
-.soc-ch-role { font-weight: 700; }
-.soc-ch-time { color: var(--ink-2); font-size: var(--fs-1); }
-.soc-ch-bar { display: block; height: 10px; border-radius: 5px; background: var(--paper-3); overflow: hidden; }
-.soc-ch-bar i { display: block; height: 100%; background: var(--ctl-scen); }
-.soc-ch-pct { text-align: right; font-variant-numeric: tabular-nums; font-size: var(--fs-1); }
-.soc-ch-what { margin: 0 var(--sp-3) var(--sp-1); color: var(--ink-2); }
-.soc-ch-items { margin: 0 var(--sp-3) var(--sp-2); padding-left: 1.1em; }
-.soc-ch-items li.ok { color: var(--ctl-scen); font-weight: 700; }
+/* 4차 보완 4: 탐험 지도 = 과제 다섯 한 줄(장 없음). 한 단계 = 단추(누르면 그 과제 카드로) — 번호가 든 제목 · 진행 막대 · % */
+.tour { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.tour-go { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 7em 3.2em; gap: var(--sp-2); align-items: center;
+  padding: var(--sp-1) var(--sp-3); border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: var(--fs-2); text-align: left; cursor: pointer; }
+.tour-go:hover { border-color: var(--ctl-view); }
+.tour-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tour .ok .tour-go { border-color: var(--ctl-scen); }
+.tour .ok .tour-t { color: var(--ctl-scen); }
+.tour-t { font-weight: 700; }
+.tour-bar { display: block; height: 10px; border-radius: 5px; background: var(--paper-3); overflow: hidden; }
+.tour-bar i { display: block; height: 100%; background: var(--ctl-scen); }
+.tour-pct { text-align: right; font-variant-numeric: tabular-nums; font-size: var(--fs-1); }
 .soc-levers td.num { white-space: nowrap; }

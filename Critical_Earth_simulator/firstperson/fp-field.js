@@ -157,72 +157,33 @@ FPField.clear = function () {
   this.refresh();
 };
 
-// ── 탐구 과제 ───────────────────────────────────────────────────────────────
-// 이 모드에 튜토리얼도 과제도 없어서, 학생을 떨어뜨려 놓으면 뭘 할지 몰랐다.
-// 새 과학을 만들지 않고 설계안(10.09변경사항정리.md — 4차 A6에서 지움, 협동판 태그 v2.0-collab-final 에 있음) 8절의 학습 활동 ①~④를 그대로 옮겼다.
-//
+// ── 과제 ① 지금 재기 (4차 보완 4 — 과제를 다섯으로 줄임) ─────────────────────────────
+// 왜 줄였나: 과제가 15개(네 장)라 수업 시간 안에 끝나지 않고, 학생이 무엇부터 할지 몰랐다(4차 이후 피드백, 사람 결정 2026-12-09).
+//   남긴 다섯 = ① 지금(2026) 재기 → ② 시나리오를 골라 2100년 재기 → ③ 카페 → ④ 분리배출장 → ⑤ 미래 정책(회의실). 권하는 순서도 이대로다.
+//   ①②는 같은 것(도심 대기 CO₂ · 바다 pH 각 3번)을 지금과 미래에서 재는 짝이다(사람 결정 'CO₂·pH 3회씩', 미래 = 2100년).
+//   번호는 이 파일(①~④ 제목)과 fp-society.js SOC_TASKS(⑤ 제목)에, 순서는 FPSociety.missionItems 한 곳에 있다.
+// 뺀 과제(예전 ①② 바다 화학 · ③④⑤ 현장 관찰 · ⑥~⑨ 행동·나의 미래·우리 도시·사회의 선택 · ⑬⑭⑮)에 학생이 이미 쓴 글(fp.tasks)은
+//   지우지 않는다 — 조감 [기록]·엑셀 '과제 답' 시트가 저장값을 그대로 보여 준다. 계측기·[나의 행동]·[우리 사회] 탭 기능은 그대로다.
 // 판정은 '야장에 쌓인 기록 수'로만 한다. 모형 값이나 측정값이 맞는지는 보지 않는다 -
 // 계측 노이즈 때문에 판정이 흔들리면 안 되고, 결론은 학생이 평균·표준편차로 내야 하기 때문이다.
-// 바다 기록의 '냉수대/개방 해역'·'산호 곁'은 값이 아니라 잰 위치로 나눈 것이다(record 참고).
-// 4차 B5: ② 밤바람(낮밤·해륙풍이 없어짐)과 ④ 상자 속 바다(직접 실험 탭이 없음)를 뺐다.
-// 4차 D3: 건너뛴 번호(①③ · ⑤⑥⑦)를 측정 과제 ①② · 현장 과제 ③④⑤ 로 다시 매겼다. 현장 과제 제목은 저장소(fp.tasks[id].title)에도
-// 들어 있고 조감 [기록] 탭이 그 저장값을 보여 주므로, 1인칭을 열 때 FieldStore.syncTitles 가 저장된 제목을 새 번호로 고친다
-// (id 는 coral·shell·glacier 그대로 — 답은 id 로 찾으므로 이미 쓴 관찰 글은 그대로 이어진다).
-// ③의 '생각해 볼 것'은 예전에 "CO₂를 600 ppm 이상으로 올려 보세요"였다. B4에서 교사용 직접 입력을 빼
-// 기본 경로로는 600 ppm에 못 닿아(현재 정책 2200년 ≈ 576 ppm) 연도를 옮기라는 말로 바꿨다.
+// ① 은 현재(NOW_YEAR, '하나의 역사')에서 '우리 도시' 참여 없이 잰 기록만 센다 — 참여 중 기록(path 끝 ':cityNN')은
+//   도심 CO₂가 낮아진 다른 세계라 ②와 견줄 '지금'이 아니다.
+const MEASURE_GOAL = 3;
+const isCity = r => /:city\d+$/.test(String(r.path || ''));
+const isCityCO2 = r => r.kind === 'co2' && r.spot === 'airCity';
+const isPH = r => r.kind === 'ph';
 const INQUIRY = [
   {
-    id: 1, title: '① 차가운 바다 vs 따뜻한 바다',
-    concept: '헨리 법칙 · 온도와 평형상수 · 상쇄 효과',
-    goal: '수온이 다른 두 바다에서 용존 CO₂ · Ω · pH가 어떻게 다른지 비교한다.',
-    how: '냉수대(유빙 바로 옆)와 개방 해역에서 4번 해수분석기로 각각 5회 이상, 2번 pH미터로 각각 3회 이상 재시오.',
-    think: '차가운 물이 CO₂를 더 많이 녹이는데 pH는 왜 거의 같을까? 평형상수 여러 개가 함께 움직이면?',
+    id: 'now', title: '① 지금의 공기와 바다 재기',
+    concept: '현재(2026) · 도심 대기 CO₂ · 바다 pH',
+    goal: '현재(2026)의 도심 대기 CO₂와 바다 pH를 각각 3번 재서 지금의 값을 기록한다.',
+    how: '3번 CO₂센서를 들고 도심(건물 사이) 공기를, 2번 pH미터를 들고 바다를 겨눠 좌클릭하세요. 각각 3번 이상 재세요.',
+    think: '한 번 잰 값과 세 번 잰 평균은 얼마나 다를까? 다음 과제 ②에서 2100년의 같은 자리와 견주어 보세요.',
     subs: [
-      { label: '냉수대 분석', goal: 5, test: r => r.kind === 'sea' && r.seaClass === 'cold' },
-      { label: '개방 해역 분석', goal: 5, test: r => r.kind === 'sea' && r.seaClass === 'open' },
-      { label: '냉수대 pH', goal: 3, test: r => r.kind === 'ph' && r.seaClass === 'cold' },
-      { label: '개방 해역 pH', goal: 3, test: r => r.kind === 'ph' && r.seaClass === 'open' },
+      { label: '지금 도심 CO₂', goal: MEASURE_GOAL, test: r => r.year === FPModel.NOW_YEAR && isCityCO2(r) && !isCity(r) },
+      { label: '지금 바다 pH', goal: MEASURE_GOAL, test: r => r.year === FPModel.NOW_YEAR && isPH(r) && !isCity(r) },
     ],
   },
-  {
-    id: 2, title: '② 백화인가, 석회화 저해인가',
-    concept: '열 스트레스와 산성화의 구분 (오개념 교정)',
-    goal: '따뜻한 곳 산호와 차가운 곳 산호가 서로 다른 이유로 아프다는 것을 구분한다.',
-    how: '산호 바로 곁(3 m 이내) 바다를 4번 해수분석기로 — 개방 해역 산호 3회, 냉수대 산호 3회 재시오.',
-    // 4차 F5 문구 점검: 'CO₂를 높여 보세요'는 CO₂를 조작 대상으로 쓰는 말이라(3차 결정 9 — CO₂는 배출의 결과) 연도를 옮기는 말로만 둔다
-    think: '화면 위 타임라인에서 연도를 2100년 이후로 옮겨 배출이 쌓인 미래로 가 보세요. 하얗게 바랜 산호(백화)와 회갈색으로 쪼그라든 산호(석회화 저해)는 각각 어디에 있나? 원인은 수온인가 Ω인가?',
-    subs: [
-      { label: '개방 해역 산호', goal: 3, test: r => r.kind === 'sea' && r.nearCoral && r.seaClass === 'open' },
-      { label: '냉수대 산호', goal: 3, test: r => r.kind === 'sea' && r.nearCoral && r.seaClass !== 'open' },
-    ],
-  },
-];
-// ── 현장 과제 (3차 E4) ─────────────────────────────────────────────────────
-// 조감 모드 탐구 경로 C(기온 · 시나리오 비교)와 이어진다: 같은 곳을 두 연도(지금 / 고른 배출 경로의 2100년)에서 보고 달라진 점을 쓴다.
-// 위의 측정 과제는 기록 수로 판정하지만, 이 과제는 관찰 글이 있으면 그 칸을 채운 것으로 본다(맞고 틀림은 보지 않는다).
-// 문구는 데이터로 둔다. link = 조감 탐구 경로 C의 단계 id(조감 학습지 [기록]의 '1인칭 현장 기록'에 함께 적힌다).
-// 1인칭 세계가 실제로 바꾸는 것만 묻는다: 산호 백화(수온)·냉수대 골격 용해(Ω)·빙하 곁 온도. 1인칭에는 조개가 없고
-// 유빙 크기는 고정이다(4차 B3) — 그래서 ⑥은 냉수대 산호 골격으로, ⑦은 빙하 곁 온도로 본다.
-// 답은 localStorage['worksheet.v1'].fp.tasks 에 둔다(조감 학습지 공용 저장소와 같은 키 — js/worksheet.js).
-// 4차 E3: 두 연도 = [현재(NOW_YEAR 2026), 2100] — 예전 [2023, 2100]. 2023 은 '마지막 실제 배출 해'지 학생의 '지금'이 아니다(마스터 D6).
-//   저장된 예전 2023년 관찰 글(fp.tasks[id].obs[2023])은 지우지도 옮기지도 않는다 — 2023년 세계를 보고 쓴 글이라 2026 칸에 옮기면
-//   다른 해의 관찰이 된다. 조감 [기록] 탭(worksheet.js renderFp)은 obs 의 모든 해를 그대로 보여 주므로 거기엔 남아 보인다.
-//   [O년으로 가기] = goTo(y, 'base') — 관찰은 기준 미래에서 한다(나의 미래 비교는 F 의 [나의 행동]).
-const FIELD_YEARS = [FPModel.NOW_YEAR, 2100];
-const FIELD_TASKS = [
-  { id: 'coral', link: 'C3', title: '③ 산호 — 해수온', concept: '해수온 상승 · 산호 백화', years: FIELD_YEARS,
-    goal: '같은 산호를 지금과 2100년에 보고 색이 어떻게 달라지는지 비교한다.',
-    how: '[O년으로 가기](또는 화면 위 타임라인)로 연도를 바꿔 개방 해역 산호를 가까이서 보시오. 4번 해수분석기로 수온도 재 보세요.',
-    think: '산호가 하얗게 바래는(백화) 까닭은 무엇일까? 학습지 [나의 행동]에서 사회의 선택(배출 경로)을 1.5 °C 탄소중립으로 바꾸고 2100년에 다시 가 보면 산호는 어떻게 다를까?' },
-  { id: 'shell', link: 'C3', title: '④ 껍데기·골격 — pH · Ω', concept: '해양 산성화 · 아라고나이트 포화도', years: FIELD_YEARS,
-    goal: '유빙 옆 차가운 바다(냉수대) 산호의 탄산칼슘 골격을 지금과 2100년에 보고 비교한다. (조개 껍데기와 같은 재료)',
-    how: '유빙 바로 옆 냉수대로 가서 [O년으로 가기]로 연도를 바꿔 보시오. 2번 pH미터와 4번 해수분석기(Ω)로 재 보세요.',
-    think: 'Ω가 1보다 작아지면 껍데기·골격에 무슨 일이 생길까? 차가운 바다가 먼저 위험한 까닭은?' },
-  { id: 'glacier', link: 'C2', title: '⑤ 빙하 — 기온', concept: '기온 상승 · 빙하', years: FIELD_YEARS,
-    goal: '빙하(유빙) 곁의 온도를 지금과 2100년에 재고 비교한다.',
-    // 4차 C4: 유빙 크기가 그해 기온을 따르게 됐다(glacierFrac, 조감 빙하와 같은 연출) — '크기는 안 바뀐다'는 괄호를 바꿨다.
-    how: '유빙 곁에서 1번 온도계로 빙하 표면과 해양 대기 온도를 재시오. [O년으로 가기]로 연도를 바꿔 다시 재세요. (유빙 크기도 그해 기온을 따라 바뀝니다 — 크기는 연출, 온도는 측정값입니다)',
-    think: '빙하 표면이 0 °C에 가까워지면 무슨 일이 생길까? 조감 모드에서 고른 경로의 2100년 기온과 견주어 보세요.' },
 ];
 // fp.tasks[id].scenario: 조감 [기록] 탭(worksheet.js renderFp)이 PRESET_KO[scenario] 로 이름을 찾는다 — SSP 세 경로는 그 키 그대로,
 // 4차 F3 의 NDC·설계한 사회는 조감에 키가 없으므로 한국어 이름을 그대로 넣는다(조감은 못 찾으면 글을 그대로 보인다)
@@ -248,113 +209,31 @@ const FieldStore = {
   loadRecords() {
     try { return (this.read().records || []).map(fromRecord).filter(Boolean); } catch (e) { return []; }
   },
-  setTask(id, patch) {
-    const t = FIELD_TASKS.find(x => x.id === id);
-    WorksheetStore.updateFp(fp => {
-      const cur = fp.tasks[id] || { id, title: t.title, link: t.link, obs: {} };
-      Object.assign(cur, patch, { title: t.title, link: t.link, scenario: typeof FPScenario !== 'undefined' ? scenarioTag() : '', time: new Date().toISOString() });
-      fp.tasks[id] = cur;
-    });
-  },
-  // 저장된 제목·연결 단계가 지금 과제 정의와 다르면(D3 번호 정리 전 기록) 고친다. 다를 때만 쓴다
-  syncTitles() {
-    const old = this.read().tasks;
-    if (!FIELD_TASKS.some(t => old[t.id] && (old[t.id].title !== t.title || old[t.id].link !== t.link))) return;
-    WorksheetStore.updateFp(fp => {
-      for (const t of FIELD_TASKS) if (fp.tasks[t.id]) Object.assign(fp.tasks[t.id], { title: t.title, link: t.link });
-    });
-  },
 };
-FPField.fieldProgress = function () {
-  const saved = FieldStore.read().tasks;
-  return FIELD_TASKS.map(t => {
-    const a = saved[t.id] || { obs: {} };
-    const subs = [...t.years.map(y => ({ label: `${y}년 관찰`, ok: !!(a.obs && String(a.obs[y] || '').trim()) })),
-      { label: '달라진 점', ok: !!String(a.diff || '').trim() }];
-    return { task: t, a, subs, frac: subs.filter(x => x.ok).length / subs.length, done: subs.every(x => x.ok) };
-  });
-};
-FPField.renderFieldTasks = function () {
-  const box = document.getElementById('fieldTasks');
-  if (!box || box.contains(document.activeElement)) return;   // 글을 쓰는 중에는 다시 그리지 않는다(커서가 튄다)
-  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  box.insertAdjacentHTML('beforeend', `<h4 class="t-section">현장 과제 — 두 연도 비교 (조감 탐구 경로 C와 이어짐)</h4>` + this.fieldProgress().map(p => {
-    const t = p.task;
-    return `<div class="task-card field-task${p.done ? ' done' : ''}" data-ft="${t.id}">` +
-      `<div class="t-head"><span class="t-title">${t.title}</span>` +
-      `<span class="t-badge">${p.done ? '✓ 완료' : Math.round(p.frac * 100) + '%'}</span></div>` +
-      `<div class="t-concept">${t.concept} · 조감 ${t.link}</div>` +
-      `<p class="t-line"><b>목표</b> ${t.goal}</p>` +
-      `<p class="t-line"><b>방법</b> ${t.how}</p>` +
-      t.years.map(y => `<div class="ft-year"><button class="btn btn--time btn--sm ft-go" type="button" data-year="${y}">${y}년으로 가기</button>` +
-        `<label><span>${y}년에 본 것</span><textarea rows="2" data-obs="${y}" placeholder="본 것·잰 값을 쓰세요">${esc(p.a.obs && p.a.obs[y])}</textarea></label></div>`).join('') +
-      `<label class="ft-diff"><span>달라진 점</span><textarea rows="2" data-diff placeholder="두 연도에서 무엇이 왜 달라졌나요?">${esc(p.a.diff)}</textarea></label>` +
-      `<div class="t-subs">${p.subs.map(s => `<span class="t-sub${s.ok ? ' ok' : ''}">${s.label}</span>`).join('')}</div>` +
-      `<p class="t-think">생각해 볼 것: ${t.think}</p></div>`;
-  }).join(''));
-};
-// 글 칸·'이 연도로 가기' (한 번만 연결 — 카드는 다시 그려도 상자는 그대로)
-FPField.bindFieldTasks = function () {
-  const box = document.getElementById('fieldTasks');
-  if (!box || box.dataset.ftBound) return;
-  box.dataset.ftBound = '1';
-  box.addEventListener('input', e => {
-    const card = e.target.closest('[data-ft]');
-    if (!card) return;
-    const id = card.dataset.ft, a = FieldStore.read().tasks[id] || { obs: {} };
-    if (e.target.dataset.obs) FieldStore.setTask(id, { obs: { ...(a.obs || {}), [e.target.dataset.obs]: e.target.value } });
-    else if (e.target.hasAttribute('data-diff')) FieldStore.setTask(id, { diff: e.target.value });
-  });
-  // 글을 쓰는 동안은 다시 그리지 않으므로(커서가 튄다) 글 칸을 떠날 때 진행도를 고친다
-  box.addEventListener('focusout', () => setTimeout(() => { if (!box.contains(document.activeElement)) this.renderTasks(); }, 0));
-  box.addEventListener('click', e => {
-    const b = e.target.closest('.ft-go');
-    // 4차 E3: 현장 과제의 관찰은 기준 미래에서 — 갈래를 'base' 로 정해 간다(E2 goTo 한 통로)
-    if (b && typeof FPScenario !== 'undefined') { const y = Number(b.dataset.year); FPScenario.goTo(y, 'base'); this.toast(`${y}년으로 바꿨습니다 (${FPScenario.label(y)})`, 2500); }
-  });
-};
-
-// ── 행동 과제 ⑥~⑪ (4차 F5 — 2장 '시민') ─────────────────────────────────────
-// 지시서(F §5)의 번호는 ⑧~⑬이지만 D3 에서 1장을 ①~⑤로 다시 매겨 빈 번호 없이 ⑥~⑪을 쓴다(번호는 FPSociety.CHAPTERS 2장 줄과 같다).
+// ── 과제 ②③④ (4차 보완 4) — ② 시나리오를 골라 2100년 재기 · ③ 카페 · ④ 분리배출장 ─────────────
 // 판정은 기록 수·글 유무·체험 여부로만(2차 이후 원칙) — 잰 값이 맞는지, 차이가 났는지는 보지 않는다.
-// 저장 모양은 현장 과제와 같다: fp.tasks[id] = { id, title, link, obs: {칸 이름: 글}, diff, scenario, time } — 조감 [기록] 탭(renderFp)이 그대로 보인다(함정 4).
-// 측정 과제(⑦⑧⑨)는 '기록 평균의 차이'와 '계측 오차로 생길 수 있는 차이'를 나란히 적는다(F §6-4 정직한 체감):
-//   차이가 오차보다 작으면 "이 측정으로는 구분할 수 없어요"라고 그대로 말한다 — 행동의 효과를 부풀리지 않는다(F §0).
+// 저장 모양: fp.tasks[id] = { id, title, link, obs: {칸 이름: 글}, diff, scenario, time } — 조감 [기록] 탭(renderFp)이 그대로 보인다(함정 4).
+// ②: 사회의 선택(시나리오)은 현재(2026)에서만 고른다([나의 행동] 맨 위 '③ 사회의 선택'). 그다음 2100년 기준 미래에서 ①과 같은 것
+//   (도심 대기 CO₂ · 바다 pH)을 3번씩 잰다. 시나리오를 바꿔 가며 쟀으면 가장 많이 잰 시나리오 하나만 센다(서로 다른 미래를 섞지 않게 —
+//   E3 summary 와 같은 규칙, 수가 같으면 나중에 처음 잰 시나리오). '나의 미래' 갈래·'우리 도시' 참여 중 기록은 세지 않는다
+//   (시나리오만 다른 두 세계를 견주게). ①의 기록 평균과 견준 '평균 차이 vs 계측 오차'를 나란히 적는다(F §6-4 정직한 체감 — meanGap).
+// ③④ 의 id 는 예전 ⑩⑪(act_cafe·act_recycle) 그대로 — 이미 쓴 글이 이어진다(저장된 제목은 syncTaskTitles 가 새 번호로).
 const ACT_LINK = '나의 행동';
-const ACT_GOAL = 5;
-// 같은 자리 = 같은 지점(spot). 기준 미래 path = '경로[:cityNN]', 나의 미래 path = 'mine:경로:규모:행동[:cityNN]'(fp-main recordTag)
+const FUTURE_YEAR = 2100;
+// 기준 미래 path = '경로[:cityNN]'(fp-main recordTag) — 앞 조각이 사회의 선택(시나리오) id
 const pathPart = (r, i) => String(r.path || '').split(':')[i] || '';
-const choiceOf = r => (r.branch === 'mine' ? pathPart(r, 1) : pathPart(r, 0));
-const isCity = r => /:city\d+$/.test(String(r.path || ''));
-const isCO2 = r => r.kind === 'co2';
 const ACT_TASKS = [
-  { id: 'act_size', no: '⑥', title: '⑥ 내 행동의 크기', concept: '① 나의 탄소 · 행동마다 크기가 다르다',
-    goal: '행동을 3개 이상 고르고 크기 막대를 본 뒤, 가장 큰 행동과 가장 작은 행동, 그 차이를 쓴다.',
-    how: '학습지 [나의 행동]에서 행동을 고르세요(도시의 멀티탭·자전거 거치대·버스 정류장·여행사 표지판에서 E 로도 갈 수 있어요). 여섯 막대는 같은 눈금이에요.',
-    btns: [{ act: 'sheet', label: '나의 행동 열기' }],
-    fields: [{ key: '가장 큰 행동 · 가장 작은 행동', ph: '어느 행동이 가장 크고, 어느 행동이 가장 작았나요?' },
-      { key: '그 차이', ph: '몇 kg, 몇 배쯤 차이 나나요?', diff: true }] },
-  { id: 'act_future', no: '⑦', title: '⑦ 미래가 달라졌나?', concept: '② 모두의 선택 · 나의 미래 갈래',
-    goal: '같은 사회의 선택에서 2100년 \'기준 미래\'와 \'나의 미래\'의 같은 자리 CO₂를 각각 5번 이상 재고, 두 평균의 차이를 견준다.',
-    how: '행동을 하나 이상 고르면 타임라인에 [나의 미래]가 열려요. 2100년의 한 자리에 선 채 갈래만 바꿔 가며 CO₂센서(3번)로 재세요.',
-    btns: [{ act: 'go', year: 2100, branch: 'base', label: '2100년 기준 미래로' }, { act: 'go', year: 2100, branch: 'mine', label: '2100년 나의 미래로' }],
-    fields: [{ key: '두 평균의 차이', ph: '평균 차이는 몇 ppm인가요? 계측 오차보다 큰가요?', diff: true }] },
-  { id: 'act_city', no: '⑧', title: '⑧ 도시 공기는 바로 바뀐다', concept: '현재의 국지 효과 · 도시 증가분',
-    goal: '현재(2026) 도심 대기 CO₂를 \'우리 도시\' 참여 전과 후에 각각 5번 이상 재고 견준다.',
-    how: '먼저 도심에서 CO₂센서로 5번 재세요(참여 전). 그다음 [나의 행동]에서 걷기·자전거나 대중교통을 고르고 \'우리 도시\' 참여 비율을 정한 뒤, 같은 자리에서 다시 5번 재세요.',
-    btns: [{ act: 'go', year: null, branch: 'base', label: '현재로 가기' }, { act: 'sheet', label: '나의 행동 열기' }],
-    fields: [{ key: '참여 전·후의 차이', ph: '두 평균은 몇 ppm 차이 났나요? 계측 오차보다 큰가요?', diff: true }] },
-  { id: 'act_society', no: '⑨', title: '⑨ 사회의 선택', concept: '③ 사회의 선택 · 배출 경로',
-    goal: '2100년 같은 자리 CO₂를 \'현재 정책\'과 \'1.5 °C 탄소중립\' 경로에서 재고, ⑦의 차이와 견준다.',
-    how: '사회의 선택은 현재(2026)에서만 바꿀 수 있어요 — [나의 행동] 맨 위 ③ 사회의 선택을 고른 뒤 2100년 기준 미래로 가서 재세요. 경로마다 한 번 이상.',
-    btns: [{ act: 'sheet', label: '사회의 선택 고르기' }, { act: 'go', year: 2100, branch: 'base', label: '2100년 기준 미래로' }],
-    fields: [{ key: '⑦과 견준 결과', ph: '사회의 선택이 만든 차이는 나의 행동이 만든 차이와 어떻게 다른가요?', diff: true }] },
-  { id: 'act_cafe', no: '⑩', title: '⑩ 텀블러는 몇 번 써야 할까', concept: '미니게임 · 초록잔 카페',
+  { id: 'future_measure', no: '②', title: '② 시나리오를 골라 2100년 재기', concept: '사회의 선택(시나리오) · 2100년 기준 미래',
+    goal: '현재(2026)에서 사회의 선택(시나리오)을 하나 고르고, 2100년으로 가서 ①과 같은 도심 대기 CO₂와 바다 pH를 각각 3번 잰 뒤 지금과 견준다.',
+    how: '[사회의 선택 고르기]를 눌러 학습지 [나의 행동] 맨 위에서 시나리오를 고르세요(현재에서만 바꿀 수 있어요). 그다음 [2100년으로 가기]를 누르고 ①과 같은 자리에서 재세요.',
+    btns: [{ act: 'sheet', label: '사회의 선택 고르기' }, { act: 'go', year: FUTURE_YEAR, branch: 'base', label: '2100년으로 가기' }],
+    fields: [{ key: '고른 시나리오와 지금과의 차이', ph: '어떤 시나리오를 골랐나요? 지금과 2100년의 CO₂·pH는 얼마나 다른가요? 계측 오차보다 큰가요?', diff: true }] },
+  { id: 'act_cafe', no: '③', title: '③ 텀블러는 몇 번 써야 할까', concept: '미니게임 · 초록잔 카페',
     goal: '카페에서 음료를 한 번 받고 결과 카드의 \'본전 약 220번\'을 본 뒤, 내 텀블러 사용 습관을 쓴다.',
     how: '[카페 위치 보기]를 누르면 미니맵에 카페가 표시돼요. 일회용 컵이든 텀블러든 한 번 받으면 돼요.',
     btns: [{ act: 'minigame', id: 'tumbler', label: '카페 위치 보기' }], src: 'tumbler_breakeven',
     fields: [{ key: '내 텀블러 사용 습관', ph: '텀블러를 몇 번쯤 썼나요? 220번을 넘기려면 어떻게 써야 할까요?', diff: true }] },
-  { id: 'act_recycle', no: '⑪', title: '⑪ 헷갈리는 분리배출', concept: '미니게임 · 분리배출장',
+  { id: 'act_recycle', no: '④', title: '④ 헷갈리는 분리배출', concept: '미니게임 · 분리배출장',
     goal: '분리배출장에서 한 판을 하고, 틀린 품목 하나를 골라 왜 그런지 쓴다.',
     how: '[분리배출장 위치 보기]를 누르면 미니맵에 표시돼요. 다 맞혔다면 가장 헷갈렸던 품목을 쓰세요.',
     btns: [{ act: 'minigame', id: 'recycle', label: '분리배출장 위치 보기' }],
@@ -373,81 +252,56 @@ function meanGap(a, b, sigma) {
   const A = st(a), B = st(b), d = B.m - A.m, err = 2 * Math.sqrt(A.s ** 2 / A.n + B.s ** 2 / B.n);
   return { na: A.n, nb: B.n, ma: A.m, mb: B.m, d, err, distinct: Math.abs(d) > err };
 }
-// 같은 자리 두 묶음 고르기: rows 를 key(r) 로 묶어 (A 조건, B 조건) 을 함께 가장 많이 채운 자리를 고른다.
-//   ⑦은 나의 미래 path 전체(규모·행동)까지 같아야 한 묶음 — 행동을 바꾼 뒤의 기록이 앞 평균과 섞이지 않게(E3 summary 와 같은 규칙)
-function bestPair(rows, keyA, keyB, goal) {
-  const A = new Map(), B = new Map();
+// ② 의 2100년 기록 고르기: 기준 미래 · '우리 도시' 아님 · 도심 CO₂ 또는 바다 pH 를 시나리오(path 앞 조각)로 묶어 가장 많이 채운 하나
+function futureSet(rows) {
+  const by = new Map();
   for (const r of rows) {
-    const ka = keyA(r), kb = ka == null ? keyB(r) : null;
-    if (ka != null) { if (!A.has(ka)) A.set(ka, []); A.get(ka).push(r); }
-    if (kb != null) { if (!B.has(kb.k)) B.set(kb.k, { join: kb.join, v: [] }); B.get(kb.k).v.push(r); }
+    if (r.year !== FUTURE_YEAR || r.branch !== 'base' || isCity(r) || !(isCityCO2(r) || isPH(r))) continue;
+    const k = pathPart(r, 0);
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(r);
   }
-  let best = { a: [], b: [], score: -1 };
-  const cap = n => Math.min(n, goal);
-  for (const [ka, a] of A) {
-    const pairs = [...B.values()].filter(x => x.join === ka);
-    if (!pairs.length && cap(a.length) > best.score) best = { a, b: [], score: cap(a.length) };
-    // 점수가 같으면 나중에 잰 묶음(Map 에 늦게 들어온 쪽)을 고른다 — 대한민국으로 5번 잰 뒤 세계로 5번 다시 재면 세계 쪽을 보인다
-    // (예전 '>' 는 먼저 잰 묶음에 머물러 '세계 규모로 다시 재기'가 화면에 안 바뀌었다. 2026-11-19 사람 결정 '최근 묶음 우선')
-    for (const p of pairs) if (cap(a.length) + cap(p.v.length) >= best.score) best = { a, b: p.v, score: cap(a.length) + cap(p.v.length) };
+  let best = { path: null, co2: [], ph: [], score: -1 };
+  for (const [path, list] of by) {
+    const co2 = list.filter(isCityCO2), ph = list.filter(isPH);
+    const score = Math.min(co2.length, MEASURE_GOAL) + Math.min(ph.length, MEASURE_GOAL);
+    if (score >= best.score) best = { path, co2, ph, score };
   }
-  for (const p of B.values()) if (!A.has(p.join) && cap(p.v.length) > best.score) best = { a: [], b: p.v, score: cap(p.v.length) };
   return best;
 }
-// 순수: 저장값(fp) + 측정 기록(rows) + 지금 고른 행동 수 → 과제마다 { task, a, subs[{label, ok, n?, goal?}], frac, done, gap? }
-//   chosenN 은 FPActions.chosen()(D13 체험 규칙을 거친 값)을 넘긴다 — 저장값 fp.actions.chosen 에는 꺼져야 할 행동이 남아 있을 수 있다
-function actionTaskProgress(fp, rows, chosenN, sigma = 8) {
+// 순수: 저장값(fp) + 측정 기록(rows) → 과제마다 { task, a, subs[{label, ok, n?, goal?}], frac, done, gap?, path? }
+//   sig = 계측기 재현성 { co2, ph }(fp-tools.js TOOL_SPEC 의 sigma — actionProgress 가 넘긴다. 검사에서는 직접 넘긴다)
+function actionTaskProgress(fp, rows, sig) {
   const tasks = (fp && fp.tasks) || {}, log = (fp && fp.actions && fp.actions.minigameLog) || {};
+  const S = sig || { co2: 0, ph: 0 };
   rows = rows || [];
-  const nowY = FPModel.NOW_YEAR;
-  const cnt = (label, list, goal) => ({ label, n: list.length, goal, ok: list.length >= goal });
+  const val = r => r.value;
   return ACT_TASKS.map(t => {
     const a = tasks[t.id] || { obs: {} }, obs = a.obs || {};
-    let subs = [], gap = null;
-    if (t.id === 'act_size') subs.push({ label: '행동 3개 이상 고름', n: Math.min(chosenN || 0, 3), goal: 3, ok: (chosenN || 0) >= 3 });
-    if (t.id === 'act_future') {
-      // 2100 · CO₂ · 기준(같은 경로) / 나의(그 경로 위 나의 행동). 자리·경로가 같은 쌍
-      const r2 = rows.filter(r => r.year === 2100 && isCO2(r) && (r.branch === 'base' || r.branch === 'mine'));
-      const p = bestPair(r2, r => (r.branch === 'base' ? `${r.spot}|${choiceOf(r)}` : null),
-        r => (r.branch === 'mine' ? { k: `${r.spot}|${r.path}`, join: `${r.spot}|${choiceOf(r)}` } : null), ACT_GOAL);
-      subs.push(cnt('기준 미래 CO₂', p.a, ACT_GOAL), cnt('나의 미래 CO₂', p.b, ACT_GOAL));
-      gap = meanGap(p.a.map(r => r.value), p.b.map(r => r.value), sigma);
-    }
-    if (t.id === 'act_city') {
-      const r2 = rows.filter(r => r.year === nowY && isCO2(r) && r.spot === 'airCity');
-      const before = r2.filter(r => !isCity(r)), after = r2.filter(isCity);
-      // 참여 비율을 바꿔 가며 쟀으면 가장 많이 잰 비율 하나만(서로 다른 세계를 섞지 않게)
-      const byPct = new Map();
-      for (const r of after) { if (!byPct.has(r.path)) byPct.set(r.path, []); byPct.get(r.path).push(r); }
-      const af = [...byPct.values()].sort((x, y) => y.length - x.length)[0] || [];
-      subs.push(cnt('참여 전 도심 CO₂', before, ACT_GOAL), cnt('참여 후 도심 CO₂', af, ACT_GOAL));
-      gap = meanGap(before.map(r => r.value), af.map(r => r.value), sigma);
-    }
-    if (t.id === 'act_society') {
-      const r2 = rows.filter(r => r.year === 2100 && isCO2(r) && r.branch === 'base' && !isCity(r));
-      const p = bestPair(r2, r => (pathPart(r, 0) === 'ssp245' ? r.spot : null),
-        r => (pathPart(r, 0) === 'ssp119' ? { k: r.spot, join: r.spot } : null), 1);
-      subs.push(cnt('현재 정책 2100 CO₂', p.a, 1), cnt('1.5 °C 2100 CO₂', p.b, 1));
-      gap = meanGap(p.a.map(r => r.value), p.b.map(r => r.value), sigma);
+    let subs = [], gap = null, path = null;
+    if (t.id === 'future_measure') {
+      const f = futureSet(rows), now = INQUIRY[0].subs;
+      path = f.path;
+      subs.push({ label: '2100년 도심 CO₂', n: f.co2.length, goal: MEASURE_GOAL, ok: f.co2.length >= MEASURE_GOAL },
+        { label: '2100년 바다 pH', n: f.ph.length, goal: MEASURE_GOAL, ok: f.ph.length >= MEASURE_GOAL });
+      gap = { co2: meanGap(rows.filter(now[0].test).map(val), f.co2.map(val), S.co2), ph: meanGap(rows.filter(now[1].test).map(val), f.ph.map(val), S.ph) };
     }
     if (t.id === 'act_cafe') subs.push({ label: '카페 1회', ok: Array.isArray(log.cafe) && log.cafe.length > 0 });
     if (t.id === 'act_recycle') subs.push({ label: '분리배출 한 판', ok: Array.isArray(log.recycle) && log.recycle.length > 0 });
     subs.push(...t.fields.map(f => ({ label: f.key, ok: !!String((f.diff ? a.diff : obs[f.key]) || '').trim() })));
     const frac = subs.reduce((x, s) => x + (s.goal ? Math.min(s.n, s.goal) / s.goal : s.ok ? 1 : 0), 0) / subs.length;
-    return { task: t, a, subs, frac, done: subs.every(s => s.ok), gap };
+    return { task: t, a, subs, frac, done: subs.every(s => s.ok), gap, path };
   });
 }
 FPField.ACT_TASKS = ACT_TASKS;
 FPField.actionTaskProgress = actionTaskProgress;
 FPField.meanGap = meanGap;
-// 탐험 지도 2장(FPSociety.chapterItems)이 [{ task: {title}, done, frac }] 로 읽는다
+// 탐험 지도·미션 칸(FPSociety.missionItems)이 읽는다
 FPField.actionProgress = function () {
   let fp = {};
   try { fp = WorksheetStore.readFp(); } catch (e) { fp = {}; }
-  const chosenN = typeof FPActions !== 'undefined' ? FPActions.chosen().ids.length
-    : (fp.actions && Array.isArray(fp.actions.chosen) ? fp.actions.chosen.length : 0);
-  const sigma = typeof TOOL_SPEC !== 'undefined' ? TOOL_SPEC.co2.sigma : 8;   // CO₂센서 재현성(fp-tools.js) — fp_detect_n 과 같은 σ
-  return actionTaskProgress(fp, this.rows, chosenN, sigma);
+  const T = typeof TOOL_SPEC !== 'undefined' ? TOOL_SPEC : null;   // 계측기 재현성(fp-tools.js) — fp_detect_n 과 같은 σ
+  return actionTaskProgress(fp, this.rows, { co2: T ? T.co2.sigma : 0, ph: T ? T.ph.sigma : 0 });
 };
 function setActTask(id, patch) {
   const t = ACT_TASKS.find(x => x.id === id);
@@ -459,33 +313,33 @@ function setActTask(id, patch) {
     });
   } catch (e) { /* 저장이 막히면 이번 화면 동안만 */ }
 }
-// 측정 과제의 '기록 평균 차이 vs 계측 오차' 한 줄. 판정과 무관한 안내 — 차이가 오차보다 작으면 그대로 말한다
-function gapLine(t, g, ref) {
-  if (!g) return '';
-  const names = { act_future: ['기준 미래', '나의 미래'], act_city: ['참여 전', '참여 후'], act_society: ['현재 정책', '1.5 °C'] }[t.id];
-  const sg = v => (Math.abs(v) < 0.05 ? '0.0' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1));
-  const verdict = g.distinct
-    ? '차이가 계측 오차보다 커요 — 이 측정으로 두 값을 구분할 수 있어요.'
-    : '차이가 계측 오차보다 작아요 — 이 측정으로는 두 값을 구분할 수 없어요.';
-  let more = '';
-  // 재는 횟수를 늘리면 오차가 줄어든다 — 몇 번이면 되는지는 F4 의 같은 어림(fp_detect_n)이 이미 보여 주므로 그쪽으로 안내한다
-  if (t.id === 'act_future' && !g.distinct) more = ' 재는 횟수를 늘리면 오차가 줄어요 — 몇 번이면 될지는 [나의 행동] 미래 비교 표의 \'재서 구분\' 칸을 보세요.';
-  if (t.id === 'act_city' && !g.distinct) more = ' 재는 횟수를 늘리면 오차가 줄어요 — 몇 번이면 될지는 [나의 행동] \'우리 도시 공기\' 줄을 보세요.';
-  if (t.id === 'act_society' && ref) more = ` ⑦의 기록 평균 차이는 ${sg(ref.d)} ppm(오차 ±${ref.err.toFixed(1)})이었어요.`;
-  return `<p class="t-line"><b>기록 평균</b> ${names[0]} ${g.ma.toFixed(1)} ppm(${g.na}회) · ${names[1]} ${g.mb.toFixed(1)} ppm(${g.nb}회) → 차이 <b>${sg(g.d)} ppm</b>,`
-    + ` 계측 오차로 생길 수 있는 차이 약 ±${g.err.toFixed(1)} ppm. ${verdict}${more}${typeof srcButton === 'function' ? srcButton('fp_detect_n') : ''}</p>`;
+// 저장된 제목이 지금 과제 정의와 다르면(예전 번호 ⑩⑪) 새 제목으로 — 조감 [기록]·엑셀이 저장된 제목을 보이므로. 다를 때만 쓴다
+FPField.syncTaskTitles = function () {
+  let old = {};
+  try { old = WorksheetStore.readFp().tasks || {}; } catch (e) { return; }
+  if (!ACT_TASKS.some(t => old[t.id] && old[t.id].title !== t.title)) return;
+  try { WorksheetStore.updateFp(fp => { for (const t of ACT_TASKS) if (fp.tasks[t.id]) fp.tasks[t.id].title = t.title; }); } catch (e) { /* 메모리 */ }
+};
+// ② 의 '기록 평균 차이 vs 계측 오차' 한 줄. 판정과 무관한 안내 — 차이가 오차보다 작으면 그대로 말한다
+function gapLine(g, path) {
+  if (!g || (!g.co2 && !g.ph)) return '';
+  const sg = (v, dec) => (Math.abs(v) < 0.5 * 10 ** -dec ? (0).toFixed(dec) : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(dec));
+  const one = (name, x, unit, dec) => (x ? `${name} 지금 ${x.ma.toFixed(dec)}(${x.na}회) → 2100년 ${x.mb.toFixed(dec)}(${x.nb}회), 차이 <b>${sg(x.d, dec)}${unit}</b>`
+    + `(계측 오차 약 ±${x.err.toFixed(dec)}${unit}) — ${x.distinct ? '구분할 수 있어요' : '구분할 수 없어요'}` : '');
+  const name = path ? (PATH_KO[path] || path) : '';
+  return `<p class="t-line"><b>기록 평균${name ? ` · ${name}` : ''}</b> ${[one('CO₂', g.co2, ' ppm', 1), one('pH', g.ph, '', 3)].filter(Boolean).join(' · ')}`
+    + `${typeof srcButton === 'function' ? srcButton('fp_detect_n') : ''}</p>`;
 }
 FPField.renderActionTasks = function () {
   const box = document.getElementById('actTasks');
   if (!box || box.contains(document.activeElement)) return;   // 글을 쓰는 중에는 다시 그리지 않는다(커서가 튄다)
   const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const prog = this.actionProgress(), ref = prog.find(p => p.task.id === 'act_future').gap;
-  const nowY = FPModel.NOW_YEAR;
-  box.innerHTML = `<h4 class="t-section">행동 과제 — 2장 시민 (현재의 행동 → 나의 미래)</h4>` + prog.map(p => {
+  const prog = this.actionProgress();
+  box.innerHTML = prog.map(p => {
     const t = p.task, obs = p.a.obs || {};
     const btns = t.btns.map(b => `<button class="btn ${b.act === 'go' ? 'btn--time' : 'btn--nav'} btn--sm" type="button" data-act-btn="${b.act}"`
-      + (b.act === 'go' ? ` data-year="${b.year == null ? nowY : b.year}" data-branch="${b.branch}"` : '') + (b.id ? ` data-mg="${b.id}"` : '') + `>${esc(b.label)}</button>`).join(' ');
-    let extra = gapLine(t, p.gap, t.id === 'act_society' ? ref : null);
+      + (b.act === 'go' ? ` data-year="${b.year}" data-branch="${b.branch}"` : '') + (b.id ? ` data-mg="${b.id}"` : '') + `>${esc(b.label)}</button>`).join(' ');
+    let extra = t.id === 'future_measure' ? gapLine(p.gap, p.path) : '';
     if (t.id === 'act_recycle' && typeof FPActions !== 'undefined' && FPActions.lastLog) {
       // 최근 판에서 첫 시도에 못 맞힌 품목 — 고를 거리를 바로 보인다
       const last = FPActions.lastLog('recycle'), wrong = last ? (last.items || []).filter(x => x.score < 1).map(x => x.name) : [];
@@ -493,7 +347,7 @@ FPField.renderActionTasks = function () {
     }
     return `<div class="task-card field-task act-task${p.done ? ' done' : ''}" data-at="${t.id}">` +
       `<div class="t-head"><span class="t-title">${esc(t.title)}</span><span class="t-badge">${p.done ? '✓ 완료' : Math.round(p.frac * 100) + '%'}</span></div>` +
-      `<div class="t-concept">2장 · 시민 — ${esc(t.concept)}</div>` +
+      `<div class="t-concept">${esc(t.concept)}</div>` +
       `<p class="t-line"><b>목표</b> ${esc(t.goal)}${t.src && typeof srcButton === 'function' ? srcButton(t.src) : ''}</p>` +
       `<p class="t-line"><b>방법</b> ${esc(t.how)} ${btns}</p>${extra}` +
       t.fields.map(f => `<label class="ft-diff"><span>${esc(f.key)}</span><textarea rows="2" data-key="${esc(f.key)}"${f.diff ? ' data-diff' : ''} placeholder="${esc(f.ph)}">${esc(f.diff ? p.a.diff : obs[f.key])}</textarea></label>`).join('') +
@@ -559,12 +413,13 @@ FPField.renderTasks = function () {
   this.updateBadge();
   const intro = document.getElementById('fieldTaskIntro');
   if (intro) {
+    // 4차 보완 4: 과제 다섯의 순서를 처음에 한 번 보이고, ① 을 시작하는 법을 적는다
     intro.innerHTML = !this.rows.length
-      ? '<b>어디서부터?</b> ①부터 시작하세요. 키 <b>4</b>로 해수분석기를 들고, 바다 위 흰 얼음(유빙) <b>바로 옆 바다</b>를 겨눠 좌클릭합니다. ' +
-        '표시창 아래 막대가 다 차면 값이 학습지 [기록]에 자동으로 기록되고, 아래 카드의 진행도가 올라갑니다. 그다음 유빙에서 멀리 떨어진 바다에서도 똑같이 재세요.'
+      ? '<b>어디서부터?</b> ①부터 시작하세요. 키 <b>3</b>으로 CO₂센서를 들고 도심(건물 사이) 공기를 겨눠 좌클릭합니다. ' +
+        '표시창 아래 막대가 다 차면 값이 학습지 [기록]에 자동으로 기록되고, 아래 카드의 진행도가 올라갑니다. 그다음 키 <b>2</b> pH미터로 바다를 재세요.'
       : (doneN === prog.length
-        ? '<b>측정 과제를 모두 마쳤습니다.</b> [기록] 탭의 평균·표준편차로 각 과제의 질문에 답해 보세요.'
-        : `<b>${doneN}/${prog.length} 완료.</b> 회색 칸이 남은 조건입니다. 같은 지점을 여러 번 재야 하는 이유는 계측기 오차 때문입니다 — 한 번 잰 값은 못 믿습니다.`);
+        ? '<b>① 지금 재기를 마쳤습니다.</b> 이제 ② — 사회의 선택(시나리오)을 고르고 2100년으로 가서 같은 것을 재세요.'
+        : '<b>① 진행 중.</b> 회색 칸이 남은 조건입니다. 같은 지점을 여러 번 재야 하는 이유는 계측기 오차 때문입니다 — 한 번 잰 값은 못 믿습니다.');
   }
   box.innerHTML = prog.map(p => {
     const t = p.task;
@@ -580,9 +435,8 @@ FPField.renderTasks = function () {
       `<p class="t-think">생각해 볼 것: ${t.think}</p>` +
       `</div>`;
   }).join('');
-  this.renderFieldTasks();   // 3차 E4 현장 과제 카드 (위)
-  this.renderActionTasks();  // 4차 F5 행동 과제 ⑥~⑪ (2장)
-  if (typeof FPSociety !== 'undefined' && FPSociety.renderTasks) FPSociety.renderTasks();   // 4차 T5 탐험 지도 · 과제 ⑫~⑮ (기록이 쌓이면 ⑬ 진행도)
+  this.renderActionTasks();  // 4차 보완 4: 과제 ②③④ (#actTasks)
+  if (typeof FPSociety !== 'undefined' && FPSociety.renderTasks) FPSociety.renderTasks();   // 탐험 지도(다섯 과제) · 과제 ⑤ 미래 정책
 };
 // ── 통계: 같은 지점 종류를 반복 측정했을 때의 평균과 표준편차 ────────────────
 // 계측기에 재현성 오차를 넣어 둔 이유가 여기 있다. 한 번 잰 값은 못 믿고,
@@ -706,10 +560,9 @@ FPField.init = function () {
   document.getElementById('fieldCoastBtn').addEventListener('click', () => {
     if (this.transect) this.endTransect(); else this.startCoastTransect();
   });
-  FieldStore.syncTitles();   // D3 번호 정리 전에 저장된 현장 과제 제목을 새 번호로
-  this.bindFieldTasks();
-  this.bindActionTasks();    // 4차 F5 행동 과제 ⑥~⑪
-  // 행동·규모·우리 도시·미니게임 결과가 바뀌면 ⑥⑩⑪ 진행도와 배지 숫자를 고친다(FPActions 는 이 뒤에 저장값을 읽으므로 fp-main 이 한 번 더 refresh)
+  this.syncTaskTitles();     // 4차 보완 4: 예전 번호(⑩⑪)로 저장된 카페·분리배출 과제 제목을 ③④ 로
+  this.bindActionTasks();    // 과제 ②③④
+  // 행동·사회의 선택·미니게임 결과가 바뀌면 ③④ 진행도와 배지 숫자를 고친다(FPActions 는 이 뒤에 저장값을 읽으므로 fp-main 이 한 번 더 refresh)
   if (typeof FPActions !== 'undefined') FPActions.onChange(() => { this.renderActionTasks(); this.updateBadge(); });
   this.refresh();
 };
@@ -750,13 +603,13 @@ function yearCell(r) {
   if (cm) extra += ` (우리 도시 −${cm[1]} %)`;
   return `${r.year} ${r.branchKo || ''}${extra}`;
 }
-// 4차 F5: 화면 구석 배지·[과제] 탭 숫자 = 네 장 과제 전체(①~⑮)의 완료 수. 예전에는 측정 과제 ①②만 셌다(B5·D3 때 과제가 둘뿐이던 흔적).
-//   탐험 지도와 같은 목록(FPSociety.chapterItems)으로 세어 두 곳의 숫자가 어긋나지 않게 한다. 지도가 없으면(검사 등) 측정 과제만
+// 4차 F5: 화면 구석 배지·[과제] 탭 숫자 = 과제 전체의 완료 수 — 탐험 지도·미션 칸과 같은 목록(FPSociety.missionItems)으로 세어
+//   세 곳의 숫자가 어긋나지 않게 한다(4차 보완 4: 다섯 과제 ①~⑤). 지도가 없으면(검사 등) 측정 과제 ①만
 FPField.taskTally = function () {
-  if (typeof FPSociety !== 'undefined' && FPSociety.chapterItems && FPSociety.CHAPTERS) {
+  if (typeof FPSociety !== 'undefined' && FPSociety.missionItems) {
     let fp = {};
     try { fp = WorksheetStore.readFp(); } catch (e) { fp = {}; }
-    const items = FPSociety.CHAPTERS.flatMap(c => FPSociety.chapterItems(c.n, fp, this.rows));
+    const items = FPSociety.missionItems(fp, this.rows);
     return { done: items.filter(x => x.done).length, total: items.length };
   }
   const prog = this.taskProgress();

@@ -12,7 +12,7 @@
 //     records: [ { n, time, year, branch, society, scale, city, path, zone, spot, tool, value, unit, x, z, transect, channels, … } ],  // G1 측정 기록(한 측정 = 한 줄, 최대 2,000 — fp-field.js toRecord)
 //     actions: { chosen: [...], scale: 'korea', society: 'ssp245', minigames: {...} },   // F·M
 //     society: { cards: {...}, levers: {...}, savedAt, issueNotes: {...} },             // T (우리가 설계한 사회)
-//     ui:      { sheetOpen, tab, onboarded, grade: 'high', chapter, missionCollapsed, missionChapter? },                   // grade = 마스터 D15(고등학생만)
+//     ui:      { sheetOpen, tab, onboarded, grade: 'high', missionCollapsed },                   // grade = 마스터 D15(고등학생만)
 //   },
 // }
 // 처음 읽을 때 2차의 'inquiry.v1'이 있으면 한 번 옮겨 담는다(조감 open). 옛 키는 되돌리기 대비로 지우지 않는다.
@@ -42,9 +42,9 @@ const WorksheetStore = (() => {
   }
   const TOP = { answers: {}, evidence: [], fp: {}, ui: {}, inquiry: {} };
   const FP = { tasks: {}, records: [], actions: {}, society: {}, ui: {} };
-  // missionCollapsed = 1인칭 미션 칸 접힘(4차 보완 1). missionChapter(고정한 장, 없으면 자동)는 기본값을 두지 않는다 —
-  //   fill 이 typeof 가 다르면 기본값으로 덮어 null 기본값이 숫자 고정을 지운다
-  const FP_UI = { sheetOpen: false, tab: 'tasks', onboarded: false, grade: 'high', chapter: 1, missionCollapsed: false };
+  // missionCollapsed = 1인칭 미션 칸 접힘(4차 보완 1). 4차 보완 4: 탐험 지도의 장이 없어져 chapter(펼친 장)를 뺐다 —
+  //   예전에 저장된 값은 남아 있어도 읽는 곳이 없다
+  const FP_UI = { sheetOpen: false, tab: 'tasks', onboarded: false, grade: 'high', missionCollapsed: false };
   function normalizeFp(fp) {
     fill(fp, FP);
     fill(fp.ui, FP_UI);
