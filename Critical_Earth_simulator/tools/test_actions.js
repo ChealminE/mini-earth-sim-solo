@@ -72,22 +72,25 @@ check('행동 6개 · 참여 규모 5개 (F §1)', ALL_IDS.join() === 'tumbler,s
   check('빌더 FP_JS 에도 같은 순서', bi.every(i => i >= 0) && bi[0] < bi[1] && bi[1] < bi[2], bi.join(' < '));
 }
 {
-  // F §1 등록부 새 키 — 2차 값은 unverified + citeChecked false, 연출 키는 assumption
+  // F §1 등록부 새 키 — 2차 값은 unverified + citeChecked false, 연출 키는 assumption.
+  // 2026-12-12 원문 대조: 원문(안내서·ICAO·통계·논문)과 맞춘 키는 verified + citeChecked true + 근거 쪽(page).
+  // 걷기·자전거(act_bike)는 안내서 값 19.0 kg이 앱 147 kg과 달라 unverified 로 남는다(값 변경은 사람 결정)
   const want = {
-    act_tumbler: 'unverified', act_standby: 'unverified', act_recycle: 'unverified', act_bike: 'unverified',
-    act_transit: 'unverified', act_flight: 'unverified', act_household: 'unverified', footprint_kr: 'unverified',
-    wynes2017: 'unverified', gossling2020: 'unverified', ipcc_ar6_demand: 'unverified',
+    act_tumbler: 'verified', act_standby: 'verified', act_recycle: 'verified', act_bike: 'unverified',
+    act_transit: 'verified', act_flight: 'verified', act_household: 'verified', footprint_kr: 'verified',
+    wynes2017: 'verified', gossling2020: 'verified', ipcc_ar6_demand: 'verified',
     action_scale: null, action_ramp: null, fp_local_cut: null,
   };
   const bad = [];
   for (const [k, st] of Object.entries(want)) {
     const s = SOURCES[k];
     if (!s) { bad.push(k + ' 없음'); continue; }
-    if (st && (s.status !== st || s.citeChecked !== false)) bad.push(`${k} ${s.status}/${s.citeChecked}`);
+    if (st === 'unverified' && (s.status !== st || s.citeChecked !== false)) bad.push(`${k} ${s.status}/${s.citeChecked}`);
+    if (st === 'verified' && (s.status !== st || s.citeChecked !== true || !s.page)) bad.push(`${k} ${s.status}/${s.citeChecked}/page ${!!s.page}`);
     if (!st && s.kind !== 'assumption') bad.push(`${k} kind ${s.kind}`);
   }
   const srcBad = AC.ACTIONS.filter(a => !SOURCES[a.src]).map(a => a.src);
-  check('등록부 키 14개 (act_* 2차 → unverified, 규모·퍼짐·도시 공기 = assumption)', bad.length === 0, bad.join(', '));
+  check('등록부 키 14개 (원문 대조 → verified + 근거 쪽, act_bike 2차 → unverified, 규모·퍼짐·도시 공기 = assumption)', bad.length === 0, bad.join(', '));
   check('ACTIONS 의 src 가 모두 등록부에 있다', srcBad.length === 0, srcBad.join(', '));
 }
 
