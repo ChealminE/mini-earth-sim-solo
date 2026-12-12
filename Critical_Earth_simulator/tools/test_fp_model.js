@@ -297,7 +297,8 @@ for (const p of PATHS) {
   // 지시서 §6 표: 키 → [kind, status]. status null = 지정 없음(assumption 은 연출임을 밝힌 것이라 이 등록부 관례상 verified 도 된다)
   const WANT = {
     fp_land_amp: ['param', 'verified'], fp_ocean_amp: ['param', 'verified'],
-    fp_uhi: ['calibrated', 'unverified'], fp_urban_co2: ['calibrated', 'unverified'],
+    // fp_uhi 는 2026-12-12 Kim & Baik(2005) 초록(1년 평균 열섬 2.2 °C)과 대조해 verified 로 바뀌었다
+    fp_uhi: ['calibrated', 'verified'], fp_urban_co2: ['calibrated', 'unverified'],
     fp_green_co2: ['assumption', 'unverified'], fp_tree_co2: ['assumption', null], fp_local_source: ['assumption', null],
     fp_cold_pool: ['assumption', null], fp_ice_surface: ['assumption', null], fp_jitter: ['assumption', null],
   };

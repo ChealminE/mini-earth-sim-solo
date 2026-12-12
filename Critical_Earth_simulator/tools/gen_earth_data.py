@@ -11,7 +11,10 @@
      js/earth-data.js 에는 앱이 실제로 쓰는 것만 넣는다(검증 전용 자료는 테스트가 CSV를 직접 읽는다).
 
 원본 파일(data/raw/)은 절대 고치지 않는다. 새 판을 받으면 raw를 바꾸고 이 스크립트를 다시 돌린다.
-historical_emissions_gtc.csv 는 raw가 없는 정리 파일이라(OWID에서 변환해 둔 것) 그대로 읽기만 한다.
+historical_emissions_gtc.csv 는 예전에 OWID에서 변환해 둔 정리 파일이라 그대로 읽기만 한다.
+  그 원본 판(GCB 2025, OWID 커밋 382ee6c)은 2026-12-11 대조로 확정해 data/raw/owid/ 에 두었다(값 차이 0).
+  원본 → 정리 변환은 아직 이 스크립트에 없다. 1750~1849 토지이용 선형 추정(luc_estimated)을
+  다시 만드는 규칙까지 옮겨야 하므로, 판을 바꿀 때 함께 넣는다.
 
 실행: python tools/gen_earth_data.py
 """

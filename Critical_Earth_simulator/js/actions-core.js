@@ -27,7 +27,9 @@ const ActionsCore = (() => {
     { id: 'standby', label: '안 쓰는 플러그 뽑기',        kgPerYear: 37,    co2Share: 1, src: 'act_standby', group: 'small' },
     // 분리배출은 미니게임(M3) 정확도(0~1)를 곱한다 — 잘못 버린 재활용품은 소각·매립된다(문헌값 1-8, 비례식은 연출)
     { id: 'recycle', label: '분리배출 제대로 하기',        kgPerYear: 88,    co2Share: 1, src: 'act_recycle', group: 'small', scaleBy: 'recycleAccuracy' },
-    { id: 'bike',    label: '가까운 거리는 걷기·자전거',   kgPerYear: 147,   co2Share: 1, src: 'act_bike',    group: 'move' },
+    // 안내서 19.0 kg/인(2026-12-12 원문 대조로 147 → 19). 예전 147은 사라진 실천포털 쪽 값이라 근거를 대조할 수 없었다.
+    // 안내서 본문 표는 '㎏/대'로 적지만 부록은 '㎏/인'이고, 10 % 참여 효과(98,380 t ÷ 19.0 kg ≈ 518만)가 인구 10 %라 1인 값이다
+    { id: 'bike',    label: '가까운 거리는 걷기·자전거',   kgPerYear: 19,    co2Share: 1, src: 'act_bike',    group: 'move' },
     // 안내서 285.4 kg(실천포털 '친환경 교통' 쪽은 242 — 두 판이 다름, 발췌 추가 필요 2). 안내서 한 판으로 통일
     { id: 'transit', label: '자가용 대신 대중교통',        kgPerYear: 285.4, co2Share: 1, src: 'act_transit', group: 'move' },
     // 장거리 왕복 1회 = 1.0 t CO₂(ICAO식 이코노미 어림). 세계 규모에서는 국제선 이용 인구 상한으로 자른다(문헌값 1-4-6)

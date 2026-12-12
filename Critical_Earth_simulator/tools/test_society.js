@@ -371,16 +371,21 @@ check('선택지 5개: 현재 정책 · 파리협약 2 °C · 1.5 °C 탄소중�
   for (const c of SC.CHOICES) keys.add(c.src);
   const missing = [...keys].filter(k => !SOURCES[k]);
   check(`⑥ 카드·정책·쟁점·도감·선택지의 src 키 ${keys.size}개가 모두 등록부에 있다`, missing.length === 0, missing.join(', '));
-  // T 새 키: 연출 규칙 = assumption, 2차·근거 문장 미확보 = unverified + citeChecked false
+  // T 새 키: 연출 규칙 = assumption, 2차·근거 문장 미확보 = unverified + citeChecked false.
+  // 2026-12-12 원문 대조: NDC(정부 보도자료)·OWID·쟁점·정책 카드(IPCC AR6 WG3, EU CBAM 규정)는 verified + 근거 쪽(page).
+  // 도감(climatetech_guide)은 화학적 재활용 문장의 공식 출처가 없어 unverified 로 남는다
   const want = {
     society_card_levels: ['assumption', 'verified'], policy_unlock: ['assumption', 'verified'],
-    ndc_global_path: ['assumption', 'unverified'], ndc_kr_2035: ['obs', 'unverified'], sector_share_owid: ['obs', 'unverified'],
-    society_policy_cards: ['assumption', 'unverified'], climatetech_guide: ['assumption', 'unverified'],
-    issue_nuclear: ['assumption', 'unverified'], issue_capture: ['assumption', 'unverified'],
-    issue_carbon_price: ['assumption', 'unverified'], issue_siting: ['assumption', 'unverified'],
+    ndc_global_path: ['assumption', 'verified'], ndc_kr_2035: ['obs', 'verified'], sector_share_owid: ['obs', 'verified'],
+    society_policy_cards: ['assumption', 'verified'], climatetech_guide: ['assumption', 'unverified'],
+    issue_nuclear: ['assumption', 'verified'], issue_capture: ['assumption', 'verified'],
+    issue_carbon_price: ['assumption', 'verified'], issue_siting: ['assumption', 'verified'],
   };
+  // 원문 대조로 바꾼 키(page 가 있어야 하는 키) — 연출 규칙 두 개와 근거 쪽이 필요 없는 비교 경로는 뺀다
+  const NEED_PAGE = ['ndc_kr_2035', 'sector_share_owid', 'society_policy_cards', 'issue_nuclear', 'issue_capture', 'issue_carbon_price', 'issue_siting'];
   const bad = Object.entries(want).filter(([k, [kind, st]]) => !SOURCES[k] || SOURCES[k].kind !== kind || SOURCES[k].status !== st
-    || (st === 'unverified' && SOURCES[k].citeChecked !== false && kind !== 'assumption')).map(([k]) => k);
+    || (st === 'unverified' && SOURCES[k].citeChecked !== false && kind !== 'assumption')
+    || (NEED_PAGE.includes(k) && (!SOURCES[k].page || SOURCES[k].citeChecked !== true))).map(([k]) => k);
   check('T 등록부 새 키 11개 (kind·status)', bad.length === 0, bad.join(', '));
 }
 
@@ -472,7 +477,7 @@ check('선택지 5개: 현재 정책 · 파리협약 2 °C · 1.5 °C 탄소중�
     && near(P.vals.ndc, 372, 3.7) && near(T.vals.ndc, 1.09, 0.011), `${P.vals.ssp245.toFixed(0)}/${T.vals.ssp245.toFixed(2)} · ${P.vals.ssp119.toFixed(0)}/${T.vals.ssp119.toFixed(2)} · ${P.vals.ndc.toFixed(0)}/${T.vals.ndc.toFixed(2)}`);
   check('T4 우리 사회 열 = 1인칭 그 미래의 값(FPModel.pathRun custom 같은 해), 설계 없으면 비움',
     T.vals.custom === FM.sample(2100, FM.pathRun('custom', L)).T && FS.table(2050, null).every(r => r.vals.custom === null));
-  // 문헌값 1-5 의 '여섯 가지 모두'는 걷기 31.5 kg(학교편)을 넣은 합이라 ACTIONS(자전거 147 kg)와 다르다 → 한 줄짜리 비행으로 맞춘다
+  // 문헌값 1-5 의 '여섯 가지 모두'는 걷기 31.5 kg(학교편)을 넣은 합이라 ACTIONS(걷기·자전거 19 kg)와 다르다 → 한 줄짜리 비행으로 맞춘다
   const me1 = FS.mineDelta(2100, { ids: ['flight'], recycleAccuracy: 1 });
   check('T4 나의 행동(대한민국 전체) = 문헌값 1-5: 장거리 왕복 비행 1회 2100년 −0.0017 °C', near(me1, -0.0017, 0.00006), me1.toFixed(5));
   const me = FS.mineDelta(2100, { ids: AC.ACTIONS.map(a => a.id), recycleAccuracy: 1 }), soc = FS.societyDelta(2100, L);

@@ -46,7 +46,7 @@ check('행동 6개 · 참여 규모 5개 (F §1)', ALL_IDS.join() === 'tumbler,s
   && AC.SCALES.map(s => s.id).join() === 'me,class,school,korea,world', `${ALL_IDS.join()} / ${AC.SCALES.map(s => s.id).join()}`);
 {
   // 문헌값 1-1·1-2·1-4-5·1-4-6 값 그대로인가
-  const want = { tumbler: 3.5, standby: 37, recycle: 88, bike: 147, transit: 285.4, flight: 1000 };
+  const want = { tumbler: 3.5, standby: 37, recycle: 88, bike: 19, transit: 285.4, flight: 1000 };
   const bad = AC.ACTIONS.filter(a => a.kgPerYear !== want[a.id] || a.co2Share !== 1).map(a => a.id);
   const ppl = Object.fromEntries(AC.SCALES.map(s => [s.id, s.people]));
   check('행동 kg/년 = 문헌값 1-1·1-2, co2Share 1 (식단처럼 메탄 위주인 행동 없음)', bad.length === 0, bad.join(', '));
@@ -72,22 +72,25 @@ check('행동 6개 · 참여 규모 5개 (F §1)', ALL_IDS.join() === 'tumbler,s
   check('빌더 FP_JS 에도 같은 순서', bi.every(i => i >= 0) && bi[0] < bi[1] && bi[1] < bi[2], bi.join(' < '));
 }
 {
-  // F §1 등록부 새 키 — 2차 값은 unverified + citeChecked false, 연출 키는 assumption
+  // F §1 등록부 새 키 — 2차 값은 unverified + citeChecked false, 연출 키는 assumption.
+  // 2026-12-12 원문 대조: 원문(안내서·ICAO·통계·논문)과 맞춘 키는 verified + citeChecked true + 근거 쪽(page).
+  // 걷기·자전거(act_bike)는 안내서 값 19.0 kg/인으로 앱 값을 바꿔(147 → 19, 2026-12-12 사람 결정) verified
   const want = {
-    act_tumbler: 'unverified', act_standby: 'unverified', act_recycle: 'unverified', act_bike: 'unverified',
-    act_transit: 'unverified', act_flight: 'unverified', act_household: 'unverified', footprint_kr: 'unverified',
-    wynes2017: 'unverified', gossling2020: 'unverified', ipcc_ar6_demand: 'unverified',
+    act_tumbler: 'verified', act_standby: 'verified', act_recycle: 'verified', act_bike: 'verified',
+    act_transit: 'verified', act_flight: 'verified', act_household: 'verified', footprint_kr: 'verified',
+    wynes2017: 'verified', gossling2020: 'verified', ipcc_ar6_demand: 'verified',
     action_scale: null, action_ramp: null, fp_local_cut: null,
   };
   const bad = [];
   for (const [k, st] of Object.entries(want)) {
     const s = SOURCES[k];
     if (!s) { bad.push(k + ' 없음'); continue; }
-    if (st && (s.status !== st || s.citeChecked !== false)) bad.push(`${k} ${s.status}/${s.citeChecked}`);
+    if (st === 'unverified' && (s.status !== st || s.citeChecked !== false)) bad.push(`${k} ${s.status}/${s.citeChecked}`);
+    if (st === 'verified' && (s.status !== st || s.citeChecked !== true || !s.page)) bad.push(`${k} ${s.status}/${s.citeChecked}/page ${!!s.page}`);
     if (!st && s.kind !== 'assumption') bad.push(`${k} kind ${s.kind}`);
   }
   const srcBad = AC.ACTIONS.filter(a => !SOURCES[a.src]).map(a => a.src);
-  check('등록부 키 14개 (act_* 2차 → unverified, 규모·퍼짐·도시 공기 = assumption)', bad.length === 0, bad.join(', '));
+  check('등록부 키 14개 (원문 대조 → verified + 근거 쪽, act_bike 2차 → unverified, 규모·퍼짐·도시 공기 = assumption)', bad.length === 0, bad.join(', '));
   check('ACTIONS 의 src 가 모두 등록부에 있다', srcBad.length === 0, srcBad.join(', '));
 }
 
@@ -109,7 +112,7 @@ for (const line of sec.split('\n')) {
 }
 check('문헌값 1-5 표 읽기: 행동 8줄 + 사회의 선택 1줄', rows.length === 8 && !!societyRow, `${rows.length}줄`);
 
-// 표 줄 → ActionsCore 선택. '짧은 거리 걷기 31.5 kg'(학교편 도보 통학, CO₂eq)은 ACTIONS 의 bike(147)와 다른 행동이라
+// 표 줄 → ActionsCore 선택. '짧은 거리 걷기 31.5 kg'(학교편 도보 통학, CO₂eq)은 ACTIONS 의 bike(19, 가정편 '가까운 거리는 걷거나 자전거')와 다른 행동이라
 // 엔진 몫만 ActionsCore.gtcFromKg 로 더한다 — '여섯 가지 모두'(1,445.4 kg)도 bike 대신 이 31.5를 넣은 합이다.
 const WALK_KG = 31.5;
 const ROW_DEF = [
@@ -333,16 +336,16 @@ check('④ 행동 없음 → 배출 함수가 기준과 모든 해에 같다', (
   const c3 = FA.chosenOf({ chosen: ['standby', 'bike', 'transit', 'nope', 'bike'] }, false);
   check('F2 chosenOf: 모르는 id·중복 제거', c3.ids.join() === 'standby,bike,transit', c3.ids.join());
   const pct = FA.footprintPct(c3);
-  check('F2 합계 % = personalKg ÷ 9,460 kg (footprint_kr)', Math.abs(pct - (37 + 147 + 285.4) / 9460 * 100) < 1e-9, `${pct.toFixed(2)} %`);
+  check('F2 합계 % = personalKg ÷ 9,460 kg (footprint_kr)', Math.abs(pct - (37 + 19 + 285.4) / 9460 * 100) < 1e-9, `${pct.toFixed(2)} %`);
   const tK = FA.scaleTonnes(c3, 'korea');
-  check('F2 참여 규모 합계 t/년 = cutGtC × 3.664 × 10⁹ (대한민국 = 469.4 kg × 5,170만)',
-    Math.abs(tK - 469.4 * 5.17e7 / 1000) / tK < 1e-9, FA.fmtTonnes(tK));
+  check('F2 참여 규모 합계 t/년 = cutGtC × 3.664 × 10⁹ (대한민국 = 341.4 kg × 5,170만)',
+    Math.abs(tK - 341.4 * 5.17e7 / 1000) / tK < 1e-9, FA.fmtTonnes(tK));
   check('F2 세계 규모 비행은 3.3억 명으로 자른다(카드 합계도)', Math.abs(FA.scaleTonnes({ ids: ['flight'] }, 'world') - 1000 * 3.3e8 / 1000) < 1);
   check('F2 숫자 글: 1명 37 kg · 30명 1.1 t · 5,170만 명', FA.fmtTonnes(FA.scaleTonnes({ ids: ['standby'] }, 'me')) === '37 kg'
     && FA.fmtTonnes(FA.scaleTonnes({ ids: ['standby'] }, 'class')) === '1.1 t' && FA.fmtPeople(5.17e7) === '5,170만 명',
     `${FA.fmtTonnes(FA.scaleTonnes({ ids: ['standby'] }, 'class'))} · ${FA.fmtPeople(5.17e7)}`);
   // 문구 점검(F §0·§5): 무력감 · 과장 · CO₂를 조작 대상으로 쓰는 말 0건. 문헌값 1-5 표의 '여섯 가지 모두 1,445.4 kg'(걷기 31.5 kg 기준)을
-  // 앱 행동 목록(자전거 147 kg) 화면에 섞지 않는다(F1 메모)
+  // 앱 행동 목록(걷기·자전거 19 kg) 화면에 섞지 않는다(F1 메모)
   const texts = read('firstperson/fp-actions.js') + read('firstperson/index.html');
   const banned = ['소용없', '소용 없', '의미 없', '의미없', '지구를 구', '해결된다', 'CO₂를 올리', 'CO₂를 내리', '1,445', '1445'].filter(w => texts.includes(w));
   check('F2 문구 점검: 무력감·과장·CO₂ 조작·표 합계 섞기 0건', banned.length === 0, banned.join(', '));
