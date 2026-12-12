@@ -62,7 +62,7 @@ const FPActions = (() => {
       { key: 'on', label: '걷거나 자전거 타기', on: true },
       { key: 'off', label: '가까워도 자가용 타기', on: false }] },
     bus: { title: '버스 정류장 — 앞으로 무엇을 타고 다닐까요?', opts: [
-      { key: 'on', label: '버스·지하철 타기', on: true },
+      { key: 'on', label: '1주에 하루는 버스·지하철 타기', on: true },   // 감축량 285.4 kg 의 조건(주 1회, act_transit)과 맞춘다
       { key: 'off', label: '지금처럼 자가용 타기', on: false }] },
     travel: { title: '여행사 창문 — 올해 여행 계획', opts: [
       { key: 'off', label: '장거리 왕복 비행 (해외여행)', on: false },

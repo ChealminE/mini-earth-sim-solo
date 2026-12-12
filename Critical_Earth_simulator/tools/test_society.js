@@ -324,6 +324,8 @@ check('선택지 5개: 현재 정책 · 파리협약 2 °C · 1.5 °C 탄소중�
     refs.every(k => SC.issues[k]) && SC.TECH_CARDS.find(c => c.id === 'nuclear').issue === 'nuclear'
     && ['ccus', 'dac'].every(id => SC.TECH_CARDS.find(c => c.id === id).issue === 'capture'));
   check('포집 쟁점에 기술 만능 경계 문구 (T §0-3)', SC.issues.capture.note === SC.NOTES.capture && /줄이기 어려운 배출/.test(SC.NOTES.capture));
+  // 2026-12-12: 탄소 누출 우려 옆에 IPCC AR6 WG3 SPM E.4.2의 '현행 배출권 거래제 누출의 일관된 증거 없음' 평가를 덧붙인다
+  check('탄소 가격제 쟁점에 누출 평가 덧붙임 (IPCC E.4.2)', SC.issues.carbon_price.note === SC.NOTES.leakage && /일관된 증거는 없다/.test(SC.NOTES.leakage) && /IPCC/.test(SC.NOTES.leakage));
 }
 
 // ── 문구 점검 (T §7-4 — 3차 D2 방식) ─────────────────────────────────────────

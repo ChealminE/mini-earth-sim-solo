@@ -21,7 +21,7 @@
 
 ## issue_carbon_price — SPM E.4.2 (PDF 50쪽)
 - "Where implemented, carbon pricing instruments have incentivised low-cost emissions reduction measures, but have been less effective, on their own and at prevailing prices during the assessment period, in promoting the higher-cost measures necessary for further reductions (medium confidence). Equity and distributional impacts of such carbon pricing instruments can be addressed by using revenue from carbon taxes or emissions trading to support low-income households, among other approaches (high confidence)."
-- PDF 51쪽: "There is no consistent evidence that current emission trading systems have led to significant emissions leakage, which can be attributed to design features aimed at minimising competitiveness effects, among other reasons (medium confidence)." ← 카드의 '공장 이전 우려' 문장에 덧붙일지 검토
+- PDF 51쪽: "There is no consistent evidence that current emission trading systems have led to significant emissions leakage, which can be attributed to design features aimed at minimising competitiveness effects, among other reasons (medium confidence)." ← 2026-12-12 쟁점 판 우려 쪽 덧붙임 글(NOTES.leakage)로 반영
 
 ## issue_siting
 - SPM C.4.3 (PDF 32쪽): "A broad portfolio of options, such as integrating systems, coupling sectors, energy storage, smart grids, demand-side management, sustainable biofuels, electrolytic hydrogen and derivatives, and others will ultimately be needed to accommodate large shares of renewables in energy systems."

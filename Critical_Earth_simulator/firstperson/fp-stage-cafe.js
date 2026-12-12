@@ -49,7 +49,7 @@ const FPStageCafe = (() => {
     const A = id => ActionsCore.ACTIONS.find(a => a.id === id);
     return [
       { id: 'tumbler', label: '텀블러 1년', kg: A('tumbler').kgPerYear, src: A('tumbler').src },
-      { id: 'transit', label: '대중교통 1년', kg: A('transit').kgPerYear, src: A('transit').src },
+      { id: 'transit', label: '대중교통(주 1회) 1년', kg: A('transit').kgPerYear, src: A('transit').src },
       { id: 'flight', label: '장거리 비행 1번', kg: A('flight').kgPerYear, src: A('flight').src },
     ];
   }
@@ -958,7 +958,7 @@ const FPStageCafe = (() => {
         <h3>크기 비교 <span class="cc-sub">1인 · 1년에 줄이는 CO₂</span></h3>
         <div class="cc-bars">${rows.map(r => `<div class="cc-bar"><span class="cc-bl">${esc(r.label)}${sb(r.src)}</span>
           <span class="cc-track" role="img" aria-label="${esc(r.label)} ${kgTxt(r.kg)} kg"><i style="width:${Math.max(0.4, r.kg / max * 100).toFixed(2)}%"></i></span><b>${kgTxt(r.kg)} kg</b></div>`).join('')}</div>
-        <p class="cc-sub">대중교통 = 자가용 대신 1년, 장거리 비행 = 왕복 1번을 줄였을 때. 텀블러는 작지만 확실한 행동이고, 큰 차이는 이동·비행에서 나와요.</p>
+        <p class="cc-sub">대중교통 = 1주에 하루 자가용 대신 버스·지하철을 1년, 장거리 비행 = 왕복 1번을 줄였을 때. 텀블러는 작지만 확실한 행동이고, 큰 차이는 이동·비행에서 나와요.</p>
         <div class="cc-actions"><button class="btn btn--nav is-on" type="button" data-leave disabled>가게 나가기</button></div>`;
       cardEl.hidden = false;
       const range = cardEl.querySelector('input[type="range"]');

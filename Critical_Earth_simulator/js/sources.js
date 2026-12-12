@@ -1128,10 +1128,10 @@ const SOURCES = {
   },
   rec_can: {
     label: '음료 캔 분리배출 (캔·고철)',
-    summary: '음료 캔은 내용물을 비우고 캔·고철로 배출한다는 규칙입니다. 환경부 가이드라인은 물로 헹구고 플라스틱 뚜껑 등 다른 재질을 떼는 것까지 적습니다.',
+    summary: '음료 캔은 내용물을 비우고 물로 헹궈 캔·고철로 배출하고, 플라스틱 뚜껑 등 다른 재질은 떼어 낸다는 환경부 가이드라인의 규칙입니다.',
     kind: 'param',
     org: '환경부',
-    dataset: '음료 캔 → 캔·고철, 준비 = 비우기 (문헌값 5부 can 줄)',
+    dataset: '음료 캔 → 캔·고철, 준비 = 비우기 · 헹구기 (문헌값 5부 can 줄)',
     version: '2018-08',
     cite: '환경부 (2018) 「재활용품 분리배출 가이드라인」 (PDF 36쪽, 2018-08) — 3.3 금속캔(철캔, 알루미늄캔)',
     citeChecked: true,
@@ -1140,7 +1140,7 @@ const SOURCES = {
     page: 'PDF 8쪽 (인쇄 8) 금속캔 — docs/refs/발췌/ME_2018_분리배출가이드라인.md, ME_2018_분리배출가이드라인_p8.jpg',
     license: '-',
     status: 'verified',
-    note: '문헌값 5부(4부-12 해소). 원문(2026-12-12 대조): 철캔·알루미늄캔은 "내용물을 비우고 물로 헹구는 등 이물질을 제거하여 배출", "담배꽁초 등 이물질을 넣지 않고", "플라스틱 뚜껑 등 금속캔과 다른 재질은 제거한 후 배출". 수거함(캔·고철)과 \'비우기\'는 맞다. 원문은 \'헹구기\'도 적어, 품목 준비에 헹구기를 더할지는 사람 결정.',
+    note: '문헌값 5부(4부-12 해소). 원문(2026-12-12 대조): 철캔·알루미늄캔은 "내용물을 비우고 물로 헹구는 등 이물질을 제거하여 배출", "담배꽁초 등 이물질을 넣지 않고", "플라스틱 뚜껑 등 금속캔과 다른 재질은 제거한 후 배출". 수거함(캔·고철)과 \'비우기\'는 맞다. 2026-12-12 사람 결정으로 품목 준비에 \'헹구기\'를 더했다. 이 캔 모양에는 다른 재질 뚜껑이 없어 \'다른 재질 떼기\'는 이유 글로만 안내한다.',
     related: ['rec_portal'],
   },
   rec_takeout: {
@@ -1192,10 +1192,10 @@ const SOURCES = {
   },
   act_standby: {
     label: '행동: 안 쓰는 플러그 뽑기 (대기전력 차단)',
-    summary: '가전제품 대기전력을 차단하면 1가구가 1년에 약 81.5 kg을 줄인다는 환경부 안내서 값을, 가구원 2.2명으로 나눠 1인 약 37 kg으로 썼습니다.',
+    summary: '가전제품 대기전력을 차단하면 1가구가 1년에 약 81.5 kg을 줄인다는 환경부 안내서 값을, 2025년 평균 가구원 2.16명으로 나눠 1인 약 37.7 kg으로 썼습니다.',
     kind: 'param',
     org: '환경부',
-    dataset: '『탄소중립 생활 실천 안내서』 — 1가구 81.5 kg/년 ÷ 2.2명 ≈ 37 kg/년·인 (ActionsCore.ACTIONS standby)',
+    dataset: '『탄소중립 생활 실천 안내서』 — 1가구 81.5 kg/년 ÷ 2.16명 ≈ 37.7 kg/년·인 (ActionsCore.ACTIONS standby)',
     version: '2021년 8월',
     cite: '환경부 (2021) 『탄소중립 생활 실천 안내서 — 가정편』, 환경부 신기후체제대응팀 편찬, 2021년 8월 — 「가전제품 대기전력 차단하기」 81.5㎏/가구 (감축원단위, 연간)',
     citeChecked: true,
@@ -1203,7 +1203,7 @@ const SOURCES = {
     page: '가정편 PDF 10쪽 (인쇄 9) 에너지 표, 부록 총괄표 PDF 46쪽 (인쇄 45) — docs/refs/발췌/ME_2021_탄소중립생활실천안내서.md',
     license: '안내서 뒤표지: 출처를 명시하면 자유롭게 인용',
     status: 'verified',
-    note: '문헌값 1-1. 81.5㎏/가구(kgCO2eq)를 안내서 원문에서 확인했다(2026-12-12). 1인 환산은 가구원 2.2명(act_household — 국가데이터처 2023·2024년 2.21·2.19명, 2025년 2.16명).',
+    note: '문헌값 1-1. 81.5㎏/가구(kgCO2eq)를 안내서 원문에서 확인했다(2026-12-12). 1인 환산은 가구원 2.16명(act_household — 국가데이터처 2025년). 2026-12-12 사람 결정으로 2.2명(37 kg)에서 바꿨다.',
     related: ['act_household'],
   },
   act_recycle: {
@@ -1239,8 +1239,8 @@ const SOURCES = {
     related: ['act_transit'],
   },
   act_transit: {
-    label: '행동: 자가용 대신 대중교통',
-    summary: '개인 승용차 대신 대중교통을 타면 승용차 1대 기준 1년에 약 285.4 kg을 줄인다는 환경부 안내서 값입니다(실천포털의 다른 쪽에는 242 kg).',
+    label: '행동: 주 1회 자가용 대신 대중교통',
+    summary: '일주일에 하루 개인 승용차 대신 대중교통을 타면 승용차 1대 기준 1년에 약 285.4 kg을 줄인다는 환경부 안내서 값입니다. 안내서 본문에는 조건이 없고, 지자체(인천시)는 이 값을 \'승용차 1대당 주 1회 대중교통 이용\'으로 풀이합니다.',
     kind: 'param',
     org: '환경부',
     dataset: '『탄소중립 생활 실천 안내서』 — 승용차 1대 285.4 kg/년 = 1인 285.4 kg/년 (ActionsCore.ACTIONS transit)',
@@ -1252,7 +1252,7 @@ const SOURCES = {
     license: '안내서 뒤표지: 출처를 명시하면 자유롭게 인용',
     status: 'verified',
     note: '문헌값 1-1. 285.4㎏/대(kgCO2eq)는 2021년 8월 안내서 원문 값이다(2026-12-12 대조) — 4부-2의 \'어느 판\'은 이 판이다. 242 kg을 실었던 실천포털 쪽은 사라져 대조할 수 없다. ' +
-      '주의: 인천시 카드뉴스(「닥탄 생활 실천 안내서 수송편」, 2023-10-04)는 이 값을 "승용차 1대당 주 1회 대중교통 이용시 연간 285.4kg 감축"으로 풀이한다. 안내서 본문 표에는 이 조건이 적혀 있지 않아, 매일 바꾸는 경우가 아니라 주 1회 기준일 수 있다.',
+      '주의: 인천시 카드뉴스(「닥탄 생활 실천 안내서 수송편」, 2023-10-04)는 이 값을 "승용차 1대당 주 1회 대중교통 이용시 연간 285.4kg 감축"으로 풀이한다. 안내서 본문 표에는 이 조건이 적혀 있지 않아, 매일 바꾸는 경우가 아니라 주 1회 기준일 수 있다. 2026-12-12 사람 결정으로 행동 이름·카페 비교 막대·버스 정류장 선택지에 \'주 1회\'를 밝혔다.',
     related: ['act_bike'],
   },
   act_flight: {
@@ -1273,11 +1273,11 @@ const SOURCES = {
     related: ['wynes2017', 'gossling2020'],
   },
   act_household: {
-    label: '가구원 수 2.2명 (1가구 → 1인 환산)',
-    summary: '1가구 기준 감축량(대기전력 차단 등)을 1인 몫으로 바꾸려고 가구원 수 2.2명으로 나눴습니다.',
+    label: '가구원 수 2.16명 (1가구 → 1인 환산)',
+    summary: '1가구 기준 감축량(대기전력 차단 등)을 1인 몫으로 바꾸려고 2025년 일반가구 평균 가구원 수 2.16명으로 나눴습니다.',
     kind: 'param',
     org: '국가데이터처(옛 통계청)',
-    dataset: '1인 감축량 = 1가구 감축량 ÷ 2.2 (act_standby 81.5 → 37 kg)',
+    dataset: '1인 감축량 = 1가구 감축량 ÷ 2.16 (act_standby 81.5 → 37.7 kg)',
     version: '2025년 인구주택총조사(등록센서스) 2026-07-28 발표',
     cite: '국가데이터처, 「2025년 인구주택총조사 결과 <등록센서스 방식>」 보도자료, 2026-07-28',
     citeChecked: true,
@@ -1285,7 +1285,7 @@ const SOURCES = {
     page: '보도자료 PDF 14쪽 주요 지표, PDF 53쪽 (인쇄 44) 표 26 — docs/refs/발췌/국가데이터처_2025_인구주택총조사.md',
     license: '-',
     status: 'verified',
-    note: '문헌값 1-1 표의 \'가구원 2.2명 가정\'. 원문 평균 가구원수(일반가구): 2023년 2.21, 2024년 2.19, 2025년 2.16명(2026-12-12 대조). 2.2는 2023·2024년 값의 반올림이다. 2025년 값 2.16을 쓰면 대기전력 1인 몫이 37 → 37.7 kg.',
+    note: '문헌값 1-1 표의 \'가구원 2.2명 가정\'. 원문 평균 가구원수(일반가구): 2023년 2.21, 2024년 2.19, 2025년 2.16명(2026-12-12 대조). 예전 2.2는 2023·2024년 값의 반올림이었다 — 2026-12-12 사람 결정으로 최신 2025년 값 2.16을 써서 대기전력 1인 몫이 37 → 37.7 kg이 되었다.',
     related: ['act_standby'],
   },
   action_scale: {
@@ -1530,7 +1530,7 @@ const SOURCES = {
   },
   issue_carbon_price: {
     label: '쟁점 카드 — 탄소 가격제(탄소세·배출권 거래)',
-    summary: '찬성(감축 비용 효율·재원)과 우려(가계 부담·역진성·탄소 누출)를 같은 분량으로 실은 토론 카드입니다. 문장의 근거는 IPCC 제3실무그룹 정책결정자 요약입니다.',
+    summary: '찬성(감축 비용 효율·재원)과 우려(가계 부담·역진성·탄소 누출)를 같은 분량으로 실은 토론 카드입니다. 탄소 누출 우려 옆에는 지금까지의 배출권 거래제에서 큰 누출의 일관된 증거가 없다는 평가를 함께 적었습니다. 문장의 근거는 IPCC 제3실무그룹 정책결정자 요약입니다.',
     kind: 'assumption',
     org: '이 프로그램 (근거: IPCC AR6 WG3 SPM)',
     dataset: 'SocietyCore.issues.carbon_price',
@@ -1542,7 +1542,7 @@ const SOURCES = {
     license: '-',
     status: 'verified',
     note: '엔진에 경제가 없어 숫자는 쓰지 않는다. 근거(2026-12-12 원문 대조): E.4.2 "carbon pricing instruments have incentivised low-cost emissions reduction measures, but have been less effective, on their own and at prevailing prices", "Equity and distributional impacts ... can be addressed by using revenue from carbon taxes or emissions trading to support low-income households". ' +
-      '주의: 같은 요약은 "There is no consistent evidence that current emission trading systems have led to significant emissions leakage"라고 평가한다 — 카드의 \'공장이 옮겨 가 배출이 자리만 바뀔 수 있다는 우려\'는 우려로서는 맞지만, 이 평가를 덧붙일지는 사람 결정.',
+      '주의: 같은 요약은 "There is no consistent evidence that current emission trading systems have led to significant emissions leakage"라고 평가한다 — 카드의 \'공장이 옮겨 가 배출이 자리만 바뀔 수 있다는 우려\'는 우려로서는 맞다 — 2026-12-12 사람 결정으로 이 평가를 우려 쪽 덧붙임 글(NOTES.leakage)로 함께 보인다.',
     related: ['society_policy_cards'],
   },
   issue_siting: {

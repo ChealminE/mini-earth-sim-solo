@@ -37,7 +37,7 @@ const FPStageRecycle = (() => {
     const A = id => ActionsCore.ACTIONS.find(a => a.id === id);
     return [
       { id: 'recycle', label: '분리배출 (이번 판)', kg, src: 'recycle_accuracy' },
-      { id: 'transit', label: '대중교통 1년', kg: A('transit').kgPerYear, src: A('transit').src },
+      { id: 'transit', label: '대중교통(주 1회) 1년', kg: A('transit').kgPerYear, src: A('transit').src },
       { id: 'flight', label: '장거리 비행 1번', kg: A('flight').kgPerYear, src: A('flight').src },
     ];
   }

@@ -48,8 +48,9 @@ const RecycleItems = (() => {
       why: '식용유 페트병도 투명 페트병이 아니라 플라스틱으로 내요. 내용물을 비워서요.', src: ['rec_kwa'], model: 'oilPet' },
     { id: 'yogurt', name: '요구르트 병 (은박 뚜껑)', bin: 'plastic', prep: ['empty', 'parts'],
       why: '요구르트 병은 내용물을 비우고 은박 뚜껑을 떼어 플라스틱으로 내요.', src: ['rec_portal'], model: 'yogurt' },
-    { id: 'can', name: '음료 캔', bin: 'can', prep: ['empty'],
-      why: '음료 캔은 내용물을 비우고 캔·고철로 내요.', src: ['rec_can'], model: 'can' },
+    // 2026-12-12: 가이드라인 원문대로 헹구기를 더했다(사람 결정). 이 캔 모양엔 다른 재질 뚜껑이 없어 '부속 떼기'는 이유 글로만 안내한다
+    { id: 'can', name: '음료 캔', bin: 'can', prep: ['empty', 'rinse'],
+      why: '음료 캔은 내용물을 비우고 물로 헹궈 캔·고철로 내요. 플라스틱 뚜껑처럼 다른 재질이 붙어 있으면 떼어 내요.', src: ['rec_can'], model: 'can' },
     { id: 'glass_bottle', name: '음료 유리병', bin: 'glass', prep: ['empty', 'rinse'], cant: ['flatten'],
       why: '음료 유리병은 비우고 헹궈서 유리병으로 내요.', src: ['rec_kwa'], model: 'glassBottle' },
     { id: 'broken_glass', name: '깨진 유리컵', bin: 'general', prep: [], trap: true, region: true, cant: ['flatten'],

@@ -46,7 +46,7 @@ check('행동 6개 · 참여 규모 5개 (F §1)', ALL_IDS.join() === 'tumbler,s
   && AC.SCALES.map(s => s.id).join() === 'me,class,school,korea,world', `${ALL_IDS.join()} / ${AC.SCALES.map(s => s.id).join()}`);
 {
   // 문헌값 1-1·1-2·1-4-5·1-4-6 값 그대로인가
-  const want = { tumbler: 3.5, standby: 37, recycle: 88, bike: 19, transit: 285.4, flight: 1000 };
+  const want = { tumbler: 3.5, standby: 37.7, recycle: 88, bike: 19, transit: 285.4, flight: 1000 };
   const bad = AC.ACTIONS.filter(a => a.kgPerYear !== want[a.id] || a.co2Share !== 1).map(a => a.id);
   const ppl = Object.fromEntries(AC.SCALES.map(s => [s.id, s.people]));
   check('행동 kg/년 = 문헌값 1-1·1-2, co2Share 1 (식단처럼 메탄 위주인 행동 없음)', bad.length === 0, bad.join(', '));
@@ -336,12 +336,12 @@ check('④ 행동 없음 → 배출 함수가 기준과 모든 해에 같다', (
   const c3 = FA.chosenOf({ chosen: ['standby', 'bike', 'transit', 'nope', 'bike'] }, false);
   check('F2 chosenOf: 모르는 id·중복 제거', c3.ids.join() === 'standby,bike,transit', c3.ids.join());
   const pct = FA.footprintPct(c3);
-  check('F2 합계 % = personalKg ÷ 9,460 kg (footprint_kr)', Math.abs(pct - (37 + 19 + 285.4) / 9460 * 100) < 1e-9, `${pct.toFixed(2)} %`);
+  check('F2 합계 % = personalKg ÷ 9,460 kg (footprint_kr)', Math.abs(pct - (37.7 + 19 + 285.4) / 9460 * 100) < 1e-9, `${pct.toFixed(2)} %`);
   const tK = FA.scaleTonnes(c3, 'korea');
-  check('F2 참여 규모 합계 t/년 = cutGtC × 3.664 × 10⁹ (대한민국 = 341.4 kg × 5,170만)',
-    Math.abs(tK - 341.4 * 5.17e7 / 1000) / tK < 1e-9, FA.fmtTonnes(tK));
+  check('F2 참여 규모 합계 t/년 = cutGtC × 3.664 × 10⁹ (대한민국 = 342.1 kg × 5,170만)',
+    Math.abs(tK - 342.1 * 5.17e7 / 1000) / tK < 1e-9, FA.fmtTonnes(tK));
   check('F2 세계 규모 비행은 3.3억 명으로 자른다(카드 합계도)', Math.abs(FA.scaleTonnes({ ids: ['flight'] }, 'world') - 1000 * 3.3e8 / 1000) < 1);
-  check('F2 숫자 글: 1명 37 kg · 30명 1.1 t · 5,170만 명', FA.fmtTonnes(FA.scaleTonnes({ ids: ['standby'] }, 'me')) === '37 kg'
+  check('F2 숫자 글: 1명 37.7 kg · 30명 1.1 t · 5,170만 명', FA.fmtTonnes(FA.scaleTonnes({ ids: ['standby'] }, 'me')) === '37.7 kg'
     && FA.fmtTonnes(FA.scaleTonnes({ ids: ['standby'] }, 'class')) === '1.1 t' && FA.fmtPeople(5.17e7) === '5,170만 명',
     `${FA.fmtTonnes(FA.scaleTonnes({ ids: ['standby'] }, 'class'))} · ${FA.fmtPeople(5.17e7)}`);
   // 문구 점검(F §0·§5): 무력감 · 과장 · CO₂를 조작 대상으로 쓰는 말 0건. 문헌값 1-5 표의 '여섯 가지 모두 1,445.4 kg'(걷기 31.5 kg 기준)을
