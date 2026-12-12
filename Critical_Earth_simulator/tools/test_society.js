@@ -477,7 +477,7 @@ check('선택지 5개: 현재 정책 · 파리협약 2 °C · 1.5 °C 탄소중�
     && near(P.vals.ndc, 372, 3.7) && near(T.vals.ndc, 1.09, 0.011), `${P.vals.ssp245.toFixed(0)}/${T.vals.ssp245.toFixed(2)} · ${P.vals.ssp119.toFixed(0)}/${T.vals.ssp119.toFixed(2)} · ${P.vals.ndc.toFixed(0)}/${T.vals.ndc.toFixed(2)}`);
   check('T4 우리 사회 열 = 1인칭 그 미래의 값(FPModel.pathRun custom 같은 해), 설계 없으면 비움',
     T.vals.custom === FM.sample(2100, FM.pathRun('custom', L)).T && FS.table(2050, null).every(r => r.vals.custom === null));
-  // 문헌값 1-5 의 '여섯 가지 모두'는 걷기 31.5 kg(학교편)을 넣은 합이라 ACTIONS(자전거 147 kg)와 다르다 → 한 줄짜리 비행으로 맞춘다
+  // 문헌값 1-5 의 '여섯 가지 모두'는 걷기 31.5 kg(학교편)을 넣은 합이라 ACTIONS(걷기·자전거 19 kg)와 다르다 → 한 줄짜리 비행으로 맞춘다
   const me1 = FS.mineDelta(2100, { ids: ['flight'], recycleAccuracy: 1 });
   check('T4 나의 행동(대한민국 전체) = 문헌값 1-5: 장거리 왕복 비행 1회 2100년 −0.0017 °C', near(me1, -0.0017, 0.00006), me1.toFixed(5));
   const me = FS.mineDelta(2100, { ids: AC.ACTIONS.map(a => a.id), recycleAccuracy: 1 }), soc = FS.societyDelta(2100, L);
