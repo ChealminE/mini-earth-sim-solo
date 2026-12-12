@@ -259,7 +259,7 @@ const SocietyCore = (() => {
   });
 
   // ── 2-3. 기후테크 도감 (숫자 없음) ───────────────────────────────────────
-  // why = "이 프로그램의 엔진이 계산하지 않는 이유". 사실 문장의 공식 출처는 아직 없다 → 등록부 climatetech_guide(unverified).
+  // why = "이 프로그램의 엔진이 계산하지 않는 이유". 사실 문장의 근거는 IPCC AR6·EU JRC(2023) → 등록부 climatetech_guide(verified, 2026-12-12 대조).
   const GUIDE = Object.freeze([
     { id: 'altmeat',  label: '대체육·배양육',   what: '식물이나 배양한 세포로 고기와 비슷한 음식을 만드는 기술이에요.',
       cuts: '가축 사육에서 나오는 온실가스, 특히 메탄을 줄여요.', hard: '맛·값·생산 규모와 소비자의 선택이 과제예요.',

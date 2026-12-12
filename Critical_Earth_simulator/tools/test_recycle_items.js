@@ -56,8 +56,9 @@ check('src 가 등록부에 있음 (키 목록, 1개 이상)', items.every(it =>
 // 2026-12-12: can · takeout_cup · 4원칙은 환경부 「재활용품 분리배출 가이드라인」(2018)·폐기물협회 Q&A 원문과 대조해 verified(4부-12·13·14 해소).
 // 원문을 대조한 출처는 근거 쪽(page)을 적어야 한다
 check('원문 대조한 품목(can · takeout_cup)의 출처는 verified + 근거 쪽(문헌값 4부-12·13)', ['can', 'takeout_cup'].every(id => items.find(x => x.id === id).src.every(k => SOURCES[k].status === 'verified' && SOURCES[k].page)));
-check('등록부: rec_kwa·rec_seoul·rec_rules4 원문(verified), rec_portal 2차(unverified), recycle_accuracy 연출(assumption)',
-  SOURCES.rec_kwa.status === 'verified' && SOURCES.rec_seoul.status === 'verified' && SOURCES.rec_portal.status === 'unverified'
+// rec_portal 은 2026-12-12 재게재본(2차) 대신 기후에너지환경부 '분리의 정석' 품목사전(원문)과 대조해 verified + 근거 쪽
+check('등록부: rec_kwa·rec_seoul·rec_rules4·rec_portal 원문(verified), recycle_accuracy 연출(assumption)',
+  SOURCES.rec_kwa.status === 'verified' && SOURCES.rec_seoul.status === 'verified' && SOURCES.rec_portal.status === 'verified' && !!SOURCES.rec_portal.page
   && SOURCES.recycle_accuracy.kind === 'assumption' && SOURCES.rec_rules4.status === 'verified' && !!SOURCES.rec_rules4.page);
 
 // ── 2. 문헌값 5부 표와 같은가 ──────────────────────────────────────────────

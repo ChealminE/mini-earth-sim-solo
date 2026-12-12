@@ -19,7 +19,8 @@
 //   → 결과 카드(HTML, 종이 테마) → [가게 나가기].
 //   흐름은 시간표(update 의 st.t)로 돈다 — Promise 를 쓰면 사진 자세의 '시간 고정'(FPStage 가 update 를 동기로 여러 번 부름)에서 멈춘다.
 // 숫자(M §2-4): 텀블러 1년 3.5 kg · 대중교통 285.4 kg · 장거리 왕복 비행 1,000 kg 은 ActionsCore(js/actions-core.js) 값 그대로.
-//   '본전 약 220번'·'실제 평균 20여 회'는 문헌값 1-7(2차 — 등록부 tumbler_breakeven, unverified → ⓘ에 '확인 중' 경고).
+//   본전 횟수는 UNEP(2021) 메타분석 값(스테인리스 130~140번, 연구 범위 10~670번 — 등록부 tumbler_breakeven, verified).
+//   2026-12-12: 예전 '약 220번 · 실제 평균 20여 회'는 원 보고서를 끝내 찾지 못해 원문 값으로 바꿨다(문헌값 1-7).
 //   1년 컵 더미는 개수만(주당 잔 수 × 52) — 잔당 배출 문헌값이 없어 kg 로 바꾸지 않는다(문헌값 1-7, 4부-11, 등록부 cafe_cup_pile).
 // 결과 연결(M4): FPActions.recordCafe — 기록 한 줄(minigameLog.cafe) + 텀블러를 고르면 setMinigameResult('tumbler', …)(D13 '체험해야 켜짐').
 //   일회용 컵을 고르면 '들고 나온 쓰레기'로 fp.actions.carry 에 'takeout_cup' 을 남긴다 — M3 분리배출 첫 품목.
@@ -29,9 +30,11 @@
 // ============================================================================
 const FPStageCafe = (() => {
   const TITLE = '초록잔 카페';
-  // 문헌값 1-7 (2차 확인, 등록부 tumbler_breakeven — unverified). 화면 글에만 쓴다(행동 계산에는 쓰지 않는다)
-  const BREAKEVEN_USES = 220;
-  const REAL_USES_TEXT = '20여 회';
+  // 문헌값 1-7 (등록부 tumbler_breakeven — UNEP 2021 인쇄 4·27·38쪽). 화면 글에만 쓴다(행동 계산에는 쓰지 않는다)
+  //   STEEL = 스테인리스 컵이 종이컵(+PS 뚜껑, VTT 2019)·일회용 플라스틱 컵(Changwichan & Gheewala 2020)과 같아지는 횟수
+  //   RANGE = 메타분석 10편 전체 — 재질·씻는 방법·비교한 컵에 따라 이만큼 벌어진다
+  const BREAKEVEN_STEEL = '130~140';
+  const BREAKEVEN_RANGE = '10~670';
   const WEEKS = 52;
   const PER_WEEK_MAX = 14, PER_WEEK_DEFAULT = 2;   // 슬라이더 0~14잔(M §2-4). 사진 자세 result = 2잔 × 52 = 104개
   const pileCount = perWeek => Math.max(0, Math.min(PER_WEEK_MAX, Math.round(Number(perWeek) || 0))) * WEEKS;
@@ -945,8 +948,8 @@ const FPStageCafe = (() => {
         <div class="cc-top">${thumbURL ? `<img class="cc-thumb" src="${thumbURL}" alt="받은 음료: ${esc(DRINKS[st.drink].label)}, ${esc(CUPS[st.cup].label)}">` : ''}
           <p class="cc-lead">텀블러를 1년 동안 쓰면 CO₂를 약 <b>${kgTxt(tumKg)} kg</b> 줄여요 <span class="cc-sub">(1인)</span>${srcButton('act_tumbler')}</p></div>
         <h3>텀블러는 오래 써야 이득이에요</h3>
-        <p>텀블러도 만들 때 배출이 있어서, 약 <b>${BREAKEVEN_USES}번</b> 이상 써야 일회용 컵보다 낫다는 추정이 있어요(영국 환경청 발표를 인용한 보도).${srcButton('tumbler_breakeven')}
-          그런데 실제로는 평균 <b>${REAL_USES_TEXT}</b> 쓰는 데 그친다고 해요.</p>
+        <p>텀블러도 만들 때 배출이 있어서, 스테인리스 텀블러는 약 <b>${BREAKEVEN_STEEL}번</b> 이상 써야 일회용 컵보다 기후에 낫다는 분석이 있어요(유엔환경계획이 연구 10편을 정리).${srcButton('tumbler_breakeven')}
+          재질과 씻는 방법, 비교한 컵에 따라 연구마다 <b>${BREAKEVEN_RANGE}번</b>까지 차이가 나요.</p>
         <p class="cc-think">생각할 거리 — 내 텀블러는 몇 번 썼나요?</p>
         <h3>1년 컵 더미 보기 <span class="cc-sub">선택</span></h3>
         <label class="cc-slider"><span>일주일에 일회용 컵 <b class="cc-pw">${st.perWeek}</b>잔</span>
@@ -1065,5 +1068,5 @@ const FPStageCafe = (() => {
       onWorldYear(year, city) { if (W && W.apply) W.apply(year, city); },
     });
   }
-  return { TITLE, BREAKEVEN_USES, REAL_USES_TEXT, WEEKS, PER_WEEK_MAX, PER_WEEK_DEFAULT, pileCount, DRINKS, CUPS, SHOP, compareRows };
+  return { TITLE, BREAKEVEN_STEEL, BREAKEVEN_RANGE, WEEKS, PER_WEEK_MAX, PER_WEEK_DEFAULT, pileCount, DRINKS, CUPS, SHOP, compareRows };
 })();

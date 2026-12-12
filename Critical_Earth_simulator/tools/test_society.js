@@ -373,16 +373,16 @@ check('선택지 5개: 현재 정책 · 파리협약 2 °C · 1.5 °C 탄소중�
   check(`⑥ 카드·정책·쟁점·도감·선택지의 src 키 ${keys.size}개가 모두 등록부에 있다`, missing.length === 0, missing.join(', '));
   // T 새 키: 연출 규칙 = assumption, 2차·근거 문장 미확보 = unverified + citeChecked false.
   // 2026-12-12 원문 대조: NDC(정부 보도자료)·OWID·쟁점·정책 카드(IPCC AR6 WG3, EU CBAM 규정)는 verified + 근거 쪽(page).
-  // 도감(climatetech_guide)은 화학적 재활용 문장의 공식 출처가 없어 unverified 로 남는다
+  // 도감(climatetech_guide)은 화학적 재활용 문장을 EU JRC(2023) 보고서로 대조해 2026-12-12 verified + 근거 쪽
   const want = {
     society_card_levels: ['assumption', 'verified'], policy_unlock: ['assumption', 'verified'],
     ndc_global_path: ['assumption', 'verified'], ndc_kr_2035: ['obs', 'verified'], sector_share_owid: ['obs', 'verified'],
-    society_policy_cards: ['assumption', 'verified'], climatetech_guide: ['assumption', 'unverified'],
+    society_policy_cards: ['assumption', 'verified'], climatetech_guide: ['assumption', 'verified'],
     issue_nuclear: ['assumption', 'verified'], issue_capture: ['assumption', 'verified'],
     issue_carbon_price: ['assumption', 'verified'], issue_siting: ['assumption', 'verified'],
   };
   // 원문 대조로 바꾼 키(page 가 있어야 하는 키) — 연출 규칙 두 개와 근거 쪽이 필요 없는 비교 경로는 뺀다
-  const NEED_PAGE = ['ndc_kr_2035', 'sector_share_owid', 'society_policy_cards', 'issue_nuclear', 'issue_capture', 'issue_carbon_price', 'issue_siting'];
+  const NEED_PAGE = ['ndc_kr_2035', 'sector_share_owid', 'society_policy_cards', 'climatetech_guide', 'issue_nuclear', 'issue_capture', 'issue_carbon_price', 'issue_siting'];
   const bad = Object.entries(want).filter(([k, [kind, st]]) => !SOURCES[k] || SOURCES[k].kind !== kind || SOURCES[k].status !== st
     || (st === 'unverified' && SOURCES[k].citeChecked !== false && kind !== 'assumption')
     || (NEED_PAGE.includes(k) && (!SOURCES[k].page || SOURCES[k].citeChecked !== true))).map(([k]) => k);

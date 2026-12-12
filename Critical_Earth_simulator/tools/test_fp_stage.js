@@ -266,8 +266,10 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
     check('크기 막대 3개 = ActionsCore 값 그대로 (텀블러 3.5 · 대중교통 285.4 · 비행 1,000 kg)', rows.length === 3 && rows[0].kg === A('tumbler') && rows[1].kg === A('transit') && rows[2].kg === A('flight')
       && rows[0].kg === 3.5 && rows[1].kg === 285.4 && rows[2].kg === 1000, rows.map(r => r.kg).join(' / '));
     check('카페 코드에 행동 kg 숫자를 직접 적지 않음 (3.5·285·1000 은 ActionsCore 에서만)', !/(?<![\d.])(3\.5|285(\.4)?|1,?000)(?![\d])/.test(src.replace(/PER_WEEK|0x[0-9a-f]+|\* 1000 \//gi, '')));
-    check('본전 약 220번 · 실제 20여 회 = 문헌값 1-7, 등록부 tumbler_breakeven unverified(ⓘ 확인 중 경고)', C.BREAKEVEN_USES === 220 && C.REAL_USES_TEXT === '20여 회'
-      && SOURCES.tumbler_breakeven && SOURCES.tumbler_breakeven.status === 'unverified' && /srcButton\('tumbler_breakeven'\)/.test(src));
+    // 2026-12-12: 원 보고서를 못 찾은 '약 220번 · 실제 20여 회'를 UNEP(2021) 원문 값으로 바꿨다
+    check('본전 = UNEP(2021) 스테인리스 130~140번 · 연구 범위 10~670번, 등록부 tumbler_breakeven verified + 근거 쪽', C.BREAKEVEN_STEEL === '130~140' && C.BREAKEVEN_RANGE === '10~670'
+      && SOURCES.tumbler_breakeven && SOURCES.tumbler_breakeven.status === 'verified' && !!SOURCES.tumbler_breakeven.page && /srcButton\('tumbler_breakeven'\)/.test(src)
+      && !/본전 약 220|20여 회/.test(src));
     check('결과 카드 ⓘ: act_tumbler · cafe_cup_pile · 막대마다 행동 출처', /srcButton\('act_tumbler'\)/.test(src) && /srcButton\('cafe_cup_pile'\)/.test(src) && /sb\(r\.src\)/.test(src));
     check('크기 비교를 건너뛸 수 없게: [가게 나가기] 처음엔 disabled, 1.5초 뒤 활성 (M §0-1)', /data-leave disabled/.test(raw) && /leave\.disabled = false; \}, 1500\)/.test(src));
     check('결과 → FPActions.recordCafe(기록 + 텀블러면 setMinigameResult(\'tumbler\'), D13, M4), 일회용 컵 → 분리배출 첫 품목 takeout_cup', /FPActions\.recordCafe\(\{ \.\.\.result/.test(src) && /'takeout_cup'/.test(src));

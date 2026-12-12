@@ -47,14 +47,16 @@ const FPModel = (() => {
     JITTER: 0.3,                // fp_jitter (assumption)
     // ── C3 구역 대기 CO₂ ──
     // 해양 대기 = 배경 그대로: NOAA 지구 평균 자체가 바다 위 관측소 평균이다(문헌값 2-4, 등록부 co2_noaa_gl).
-    // 도심 '도시 증가분': 서울 20~27 ppm(여름 27·겨울 20)의 가운데 23 ppm을 2020년 값으로 둔다(문헌값 2-3).
-    URBAN_CO2: 23,              // fp_urban_co2 (calibrated, unverified — 원 자료 대조 필요, 발췌 9)
-    URBAN_REF_YEAR: 2020,       // fp_urban_co2 — 서울 관측(2020 발표) 시기. 다른 해는 그해 화석 배출 ÷ 2020년 화석 배출 비율
+    // 도심 '도시 증가분': 서울 도심 관측의 코로나 이전 증가분 22.56~27.08 ppm(Park et al. 2021) 안의 23 ppm을 2020년 값으로 둔다(문헌값 2-3).
+    URBAN_CO2: 23,              // fp_urban_co2 (calibrated, verified — Park et al. 2021 코로나 이전 △CO₂ 22.56~27.08 ppm 범위 안)
+    URBAN_REF_YEAR: 2020,       // fp_urban_co2 — 관측(2019년 하반기) 직후 해로 둔 기준 연도. 다른 해는 그해 화석 배출 ÷ 2020년 화석 배출 비율
     LOCAL_CUT_MAX: ActionsCore.LOCAL_CUT_MAX,  // 0.42 — 도시 증가분을 줄일 수 있는 상한(코로나19 거리두기 −42 %, 문헌값 1-6) · fp_local_cut. 정의는 actions-core.js, 값은 F4가 채운다
-    // 녹지·나무 밑: 정량 문헌 미확보(문헌값 2-5) → 3차 모형의 낮 정상 상태값을 그대로 두고 assumption + unverified 로 밝힌다.
-    // 오프셋 = OFF + RISE × k, k = (배경 − CO2_MIN) ÷ (CO2_MAX − CO2_MIN) — 3차의 co2k 와 같은 식(earth-model.js 상수 불변)
-    GREEN_OFF: -30, GREEN_RISE: -40,   // 녹지 대기 [ppm] · fp_green_co2 (assumption, unverified — 발췌 6)
-    TREE_OFF: -55, TREE_RISE: -60,     // 나무 수관 바로 밑 추가 몫(낮 광합성 흡수) [ppm] · fp_tree_co2 (assumption, unverified — 발췌 6)
+    // 녹지·나무 밑 (2026-12-12 문헌값으로 줄임): 낙엽수림 군락의 낮 CO₂는 위 공기보다 "up to 20 ppmv" 낮다(Buchmann et al. 1996, 문헌값 2-5).
+    //   예전 3차 값(녹지 −30 − 40k, 나무 밑 추가 −55 − 60k → 2026년 나무 밑 약 −105 ppm)은 문헌 상한의 약 5배였다.
+    //   이제 나무 바로 밑이 문헌 상한(−20 ppm)에 닿고, 나무가 드문 녹지는 그 절반으로 둔다(절반은 이 프로그램의 가정).
+    //   농도에 따라 키우던 몫(RISE × k, CO₂ 시비 효과)은 근거 문헌이 없어 0으로 둔다 — 식의 꼴은 남겨 근거가 생기면 값만 넣는다.
+    GREEN_OFF: -10, GREEN_RISE: 0,     // 녹지 대기 [ppm] · fp_green_co2 (assumption, verified — 발췌 Buchmann_1996_GCB.md)
+    TREE_OFF: -10, TREE_RISE: 0,       // 나무 수관 바로 밑 추가 몫(낮 광합성 흡수) [ppm] · fp_tree_co2 (합계 −20 = 문헌 상한)
     // 굴뚝·배기구 바로 옆 국소 효과 (3차 값 그대로, 연출)
     STACK_PEAK: 260,            // 공장 굴뚝 바로 옆 최대 증가 [ppm] × stackLevel(그해 화석 배출) · fp_local_source (assumption)
     EXHAUST_PEAK: 110,          // 내연기관차 배기구 바로 옆 최대 증가 [ppm] · fp_local_source (assumption)
@@ -180,7 +182,7 @@ const FPModel = (() => {
     if (fossilRef == null) fossilRef = sample(K.URBAN_REF_YEAR, pathRun('ssp245')).fossil;
     return fossilRef;
   }
-  // 배경 CO₂를 0(280 ppm) ~ 1(1000 ppm)로 — 녹지·나무 밑 3차 모형이 이 비율로 흡수 폭을 키웠다(CO₂ 시비 효과).
+  // 배경 CO₂를 0(280 ppm) ~ 1(1000 ppm)로 — 녹지·나무 밑 3차 모형이 이 비율로 흡수 폭을 키웠다(CO₂ 시비 효과). 지금은 RISE = 0이라 값에 영향 없음.
   const co2Frac = ppm => Math.min(1, Math.max(0, (ppm - CO2_MIN) / (CO2_MAX - CO2_MIN)));
   // 도심 '도시 증가분' [ppm] = 23 × 그해 화석 배출 ÷ 2020년 화석 배출 × (1 − localCut), 0 이상.
   // 도시 공기는 그 도시가 '지금' 내는 배출에 바로 반응한다(전 지구 CO₂와 다르다, 문헌값 1-6) — 그래서 누적이 아니라 그해 배출.

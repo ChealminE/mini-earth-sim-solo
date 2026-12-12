@@ -2,7 +2,7 @@
 // 분리배출 품목 데이터 (4차 M3) — 선생님은 이 파일만 고치면 분리배출장 미니게임의 품목·정답·이유를 바꿀 수 있다
 // ----------------------------------------------------------------------------
 // 근거: docs/refs/4차_문헌값.md 5부 표(품목 규칙). src 는 출처 등록부(js/sources.js) 키 목록이다 — 화면의 ⓘ 가 이 키를 연다.
-//   rec_portal = 탄소중립 실천포털 분리배출 방법(군위군청 재게재, 2차) · rec_kwa = 한국폐기물협회 『2026년도 내 손안의 분리배출 앱 Q&A 사례』(원문)
+//   rec_portal = 기후에너지환경부 '분리의 정석' 품목사전(원문, 2026-12-12 대조 — 키 이름은 처음 근거였던 탄소중립 실천포털에서 옴) · rec_kwa = 한국폐기물협회 『2026년도 내 손안의 분리배출 앱 Q&A 사례』(원문)
 //   rec_seoul = 서울시 「탄소중립 라이프 #8 자원순환」(2024, 원문) · rec_can · rec_takeout = 원문 확인 필요(unverified, 문헌값 4부-12·13)
 // 기준은 지자체 조례마다 다를 수 있다(한국폐기물협회 Q&A). 공통으로 확인된 규칙만 넣고, 지역 차이가 확인된 품목은 region: true(화면에 배지).
 //
@@ -76,7 +76,7 @@ const RecycleItems = (() => {
     { id: 'foil_bubble', name: '은박 에어캡', bin: 'general', prep: [], trap: true,
       why: '은박이 붙은 에어캡은 비닐이 아니라 일반쓰레기로 내요.', src: ['rec_kwa'], model: 'foilBubble' },
     { id: 'ice_pack', name: '고흡수성 수지 아이스팩', bin: 'general', prep: [], trap: true,
-      why: '고흡수성 수지(젤) 아이스팩은 일반쓰레기로 내요.', src: ['rec_portal'], model: 'icePack' },
+      why: '고흡수성 수지(젤) 아이스팩은 전용 수거함이 있으면 거기에, 없으면 일반쓰레기(종량제 봉투)로 내요.', src: ['rec_portal'], model: 'icePack' },
     { id: 'toothbrush', name: '칫솔', bin: 'general', prep: [], trap: true,
       why: '칫솔은 플라스틱처럼 보여도 일반쓰레기로 내요.', src: ['rec_portal'], model: 'toothbrush' },
     { id: 'mayo', name: '씻어지지 않는 마요네즈 통', bin: 'general', prep: [], trap: true,

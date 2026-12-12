@@ -42,4 +42,12 @@
 - 그린수소: SPM C.4.1 "energy carriers such as sustainable biofuels, low-emissions hydrogen, and derivatives in applications less amenable to electrification"; C.5 "new production processes using low- and zero-GHG electricity, hydrogen, fuels, and carbon management"
 - 배터리: SYR SPM C.3.3 (IPCC_AR6_SYR_SPM.md)
 - 기후 금융: 위 B.5.4·E.5
-- 화학적(열분해) 재활용: SPM·12장에서 문장을 찾지 못함 → climatetech_guide unverified 유지
+- 화학적(열분해) 재활용: SPM·12장에서 문장을 찾지 못함 → 2026-12-12 EU JRC(2023) 기술 보고서로 대체(JRC_2023_plastic_recycling.md)
+
+## lever_ccs · lever_forest — 레버 범위의 문헌 대조 (2026-12-12, 저장소 밖 원문 PDF로 대조)
+- 12장 Table 12.6 (PDF 31~32쪽, 인쇄 1275~1276) "Mitigation Potential (GtCO2 yr-1)" 열: "DACCS … 5-40", "BECCS … 0.5-11", "Afforestation/reforestation … 0.5-10"
+- SPM C.4.6 (PDF 32쪽): "The technical geological CO2 storage capacity is estimated to be on the order of 1000 GtCO2, which is more than the CO2 storage requirements through 2100 to limit global warming to 1.5°C"
+- SPM C.3.5 (PDF 29쪽): 1.5 °C 경로의 2020~2100년 누적 CDR "from … (BECCS) and … (DACCS) is 30-780 GtCO2 and 0-310 GtCO2, respectively"
+- SPM C.9.4 (PDF 37쪽): "Net costs of delivering 5-6 GtCO2 yr-1 of forest-related carbon sequestration and emission reduction …"
+- 대조: 포집 레버 최대 3 GtC/년 = 3 × 3.664 = 11.0 GtCO₂/년 → BECCS 잠재량 상한(11)과 같고 DACCS 범위(5~40) 안. 산림 레버 최솟값 −1.0 GtC/년 = 3.66 GtCO₂/년 흡수 → 조림·재조림 잠재량(0.5~10) 안.
+- 주의: 표의 값은 기술 잠재량(technical potential)이지 실현 전망이 아니다(SPM C.4.6 "global rates of CCS deployment are far below those in modelled pathways").

@@ -191,7 +191,10 @@ for (const p of PATHS) {
     && FM.zoneCO2('city', s20, { localCut: 0.9 }) === FM.zoneCO2('city', s20, { localCut: 0.42 })
     && FM.zoneCO2('city', s20, { localCut: -1 }) === FM.zoneCO2('city', s20));
   const g = FM.zoneCO2('green', s20), t = FM.zoneCO2('green', s20, { treeShade: 1 });
-  check('녹지 < 배경, 나무 밑 < 녹지 (3차 낮 정상 상태값, assumption)', g < s20.ppm && t < g, `녹지 ${(g - s20.ppm).toFixed(1)} · 나무 밑 ${(t - s20.ppm).toFixed(1)} ppm`);
+  check('녹지 < 배경, 나무 밑 < 녹지 (assumption)', g < s20.ppm && t < g, `녹지 ${(g - s20.ppm).toFixed(1)} · 나무 밑 ${(t - s20.ppm).toFixed(1)} ppm`);
+  // 2026-12-12: 숲 군락의 낮 CO₂ 감소는 "up to 20 ppmv"(Buchmann et al. 1996) — 나무 바로 밑도 이 상한을 넘지 않는다(모든 경로·모든 해)
+  const over = PATHS.flatMap(p => FM.pathRun(p).map(o => o.ppm - FM.zoneCO2('green', o, { treeShade: 1 }))).filter(d => d > 20 + 1e-9);
+  check('나무 바로 밑 감소 ≤ 20 ppm (문헌 상한, 모든 경로 1750~2200)', over.length === 0, `넘은 해 ${over.length}`);
   check('국소 굴뚝: 그해 화석 배출 ≤ 0이면 굴뚝 곁도 배경과 같음 (stackLevel)', FM.zoneCO2('city', u119, { stackNear: 1 }) === FM.zoneCO2('city', u119)
     && FM.zoneCO2('city', s20, { stackNear: 1 }) > FM.zoneCO2('city', s20) + 200);
   check('국소 배기구: 근접도 1 → +110 ppm', Math.abs(FM.zoneCO2('ocean', s20, { exhaustNear: 1 }) - s20.ppm - 110) < 1e-9);
@@ -298,8 +301,9 @@ for (const p of PATHS) {
   const WANT = {
     fp_land_amp: ['param', 'verified'], fp_ocean_amp: ['param', 'verified'],
     // fp_uhi 는 2026-12-12 Kim & Baik(2005) 초록(1년 평균 열섬 2.2 °C)과 대조해 verified 로 바뀌었다
-    fp_uhi: ['calibrated', 'verified'], fp_urban_co2: ['calibrated', 'unverified'],
-    fp_green_co2: ['assumption', 'unverified'], fp_tree_co2: ['assumption', null], fp_local_source: ['assumption', null],
+    // fp_urban_co2 는 2026-12-12 Park et al.(2021) 전문(PMC)의 코로나 이전 △CO₂ 22.56~27.08 ppm과 대조해 verified
+    fp_uhi: ['calibrated', 'verified'], fp_urban_co2: ['calibrated', 'verified'],
+    fp_green_co2: ['assumption', 'verified'], fp_tree_co2: ['assumption', null], fp_local_source: ['assumption', null],
     fp_cold_pool: ['assumption', null], fp_ice_surface: ['assumption', null], fp_jitter: ['assumption', null],
   };
   const bad = Object.entries(WANT).filter(([k, [kind, st]]) => !SOURCES[k] || SOURCES[k].kind !== kind || (st && SOURCES[k].status !== st));
@@ -330,8 +334,9 @@ for (const p of PATHS) {
   check('D2 HUD 에 dim(옅은 작은 글자) 없음', !/\bdim\b/.test(hud) && !/#hud[^{]*\.dim/.test(strip('firstperson/style.css')));
   const mm = read('firstperson/fp-minimap.js');
   const co2 = /co2:\s*\{\s*lo:\s*(-?\d+),\s*hi:\s*(-?\d+)/.exec(mm);
-  check('D2 미니맵 CO₂ 색 범위 = 실제 폭(녹지 −30~−45 · 도심 0~+25)을 덮되 넓지 않게 (|lo|,|hi| ≤ 60, 0 이 가운데)',
-    co2 && -co2[1] <= 60 && +co2[2] <= 60 && +co2[1] < -45 && +co2[2] > 25 && +co2[1] + +co2[2] === 0, co2 ? `${co2[1]} ~ +${co2[2]}` : '없음');
+  // 2026-12-12 녹지·나무 밑을 문헌값(−10 · −20 ppm)으로 줄여 색 범위도 ±30 으로 좁혔다
+  check('D2 미니맵 CO₂ 색 범위 = 실제 폭(녹지 −10 · 나무 밑 −20 · 도심 0~+25)을 덮되 넓지 않게 (|lo|,|hi| ≤ 60, 0 이 가운데)',
+    co2 && -co2[1] <= 60 && +co2[2] <= 60 && +co2[1] < -20 && +co2[2] > 25 && +co2[1] + +co2[2] === 0, co2 ? `${co2[1]} ~ +${co2[2]}` : '없음');
   check('D2 미니맵 캔버스에 글자를 그리지 않음 (범례는 HTML #minimapLegend)', !/fillText/.test(mm) && /id="minimapLegend"/.test(html));
 }
 
