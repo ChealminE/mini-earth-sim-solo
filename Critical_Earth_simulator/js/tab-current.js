@@ -6,8 +6,8 @@ const sceneCurrent = sceneFor('current'); // 이 화면을 열었을 때만 실�
 
 // ── 관측 자료 ──────────────────────────────────────────────────────────
 // 전부 js/earth-data.js(원본 data/raw → tools/gen_earth_data.py)에서 읽는다. 출처는 js/sources.js.
-// 예전에는 이 파일에 출처 불명의 배열(histCo2·histTemp·histPh)을 직접 적어 두었는데, CO2는 NOAA 지구 평균보다
-// 평균 0.9 ppm 낮고 들쭉날쭉했고, 기온은 HadCRUT5와 평행이동해도 잔차가 0.13 °C라 전 지구 평균이 아니었다.
+// 예전에는 이 파일에 배열(histCo2·histTemp·histPh)을 직접 적어 두었는데, CO2는 Our World in Data(원자료 NOAA)의
+// 직전 12개월 이동평균이라 NOAA 연평균보다 반년쯤 늦어 평균 0.9 ppm 낮았고, 기온은 출처를 찾지 못했으며 HadCRUT5와 평행이동해도 잔차가 0.13 °C라 전 지구 평균이 아니었다.
 const series = (d, key) => d[key].map((v, i) => ({ x: d.startYear + i, y: v }));
 const lastOf = arr => arr[arr.length - 1];
 const obsCo2 = series(EARTH_DATA.co2Noaa, 'ppm');            // NOAA GML 지구 평균, 1979~

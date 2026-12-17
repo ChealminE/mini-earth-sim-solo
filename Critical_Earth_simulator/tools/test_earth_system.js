@@ -84,7 +84,7 @@ compare('자연(배출 0)', natRun, REF.runs.nature);
 // ── 2) 1단계 기대값 표 재현 ─────────────────────────────────────────────────
 {
   const H = byYear(ES.run({ fromYear: 1750, toYear: 2023 }));
-  // 옛 'RMSE vs 지구 평균 1988~2023 = 2.82'는 출처 불명 배열 기준이라 지웠다. 새 관측 대조는 아래 5) 게이트.
+  // 옛 'RMSE vs 지구 평균 1988~2023 = 2.82'는 NOAA 연평균이 아니라 이동평균(Our World in Data) 기준이라 지웠다. 새 관측 대조는 아래 5) 게이트.
   let so = 0, sl = 0;
   for (let y = 2014; y <= 2023; y++) { so += H[y].oceanFlux; sl += H[y].landFlux; }
   so /= 10; sl /= 10;
